@@ -1,6 +1,24 @@
 // Dữ liệu phim: các phần cùng series được gom chung vào một mục.
 // episodes luôn được tạo với các trường id, title và videoUrl.
 window.MOVIE_DATA = [
+    {
+    id: "mai",
+    title: "Mai",
+    thumbnail: "https://img.nguonc.com/images/img-c808d4e05d12d5dde1d8ba03c1a716549d1644f982897695cdb1727e625fe4ac.jpg",
+    description: "MAI xoay quanh câu chuyện về cuộc đời của một người phụ nữ cùng tên với bộ phim. Trên First-look Poster, Phương Anh Đào tạo ấn tượng mạnh với cái nhìn tĩnh lặng, xuyên thấu, đặc biệt, trên bờ môi nữ diễn viên là hình ảnh cô đang nằm nghiêng trên mặt nước. Được phủ một màn sương mờ ảo, poster đậm chất nghệ thuật của Mai gây tò mò với lời tựa: “Quá khứ chưa ngủ yên, ngày mai liệu sẽ đến?”.",
+    category: ["Phim lẻ"],
+    genres: ["Chính Kịch", "Lãng Mạn"],
+    year: 2024,
+    isNew: true,
+    seasons: [
+      {
+        name: "Vietsub",
+        episodes: [
+          { id: "mai-vs-full", title: "Full", videoUrl: "https://embed3.streamc.xyz/embed.php?hash=0b98da3a006f8f5c95d875a3494e33fc" }
+        ]
+      }
+    ]
+  },
   {
     id: "dragon-ball",
     title: "Dragon Ball",
