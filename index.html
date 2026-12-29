@@ -3,6 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
   <meta name="description" content="V Hub Cinema — thư viện phim gọn nhẹ viết bằng Rust WebAssembly, tối ưu Smart TV, máy tính và điện thoại.">
   <meta name="theme-color" content="#07080D">
   <meta name="mobile-web-app-capable" content="yes">
@@ -31,8 +34,23 @@
   <noscript><p style="padding:24px;color:#F8FAFC;text-align:center">Vui lòng bật JavaScript &amp; WebAssembly để mở V Hub Cinema.</p></noscript>
   <script type="application/ld+json" id="structuredData"></script>
   <script type="module">
-    import init from "./pkg/vhub_wasm.js?v=rust3";
-    init().catch((err) => {
+    const FALLBACK_VERSION = "20261230-0136";
+    async function bootVHub() {
+      let version = FALLBACK_VERSION;
+      try {
+        const res = await fetch(`./version.json?_=${Date.now()}`, { cache: "no-store" });
+        if (res.ok) {
+          const meta = await res.json();
+          if (meta && meta.v) version = String(meta.v);
+        }
+      } catch (_) {}
+      const qs = encodeURIComponent(version);
+      const { default: init } = await import(`./pkg/vhub_wasm.js?v=${qs}`);
+      await init({
+        module_or_path: new Request(`./pkg/vhub_wasm_bg.wasm?v=${qs}`, { cache: "no-cache" })
+      });
+    }
+    bootVHub().catch((err) => {
       console.error("Không thể khởi tạo V Hub WASM:", err);
       const app = document.getElementById("app");
       if (app) {
