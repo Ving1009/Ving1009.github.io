@@ -1897,7 +1897,7 @@ impl App {
                 player_title,
                 meta_parts.join(" · "),
                 if movie.thumbnail.is_empty() {
-                    "logo.svg".to_string()
+                    "logo.png".to_string()
                 } else {
                     movie.thumbnail.clone()
                 },
@@ -3231,9 +3231,9 @@ impl App {
         let origin = window().location().origin().unwrap_or_default();
         let pathname = window().location().pathname().unwrap_or_default();
         let page_url = format!("{origin}{pathname}");
-        let default_img = Url::new_with_base("logo.svg", &href)
+        let default_img = Url::new_with_base("icon-512.png", &href)
             .map(|u| u.href())
-            .unwrap_or_else(|_| "logo.svg".to_string());
+            .unwrap_or_else(|_| "icon-512.png".to_string());
 
         let title = match movie {
             Some(m) => format!("{} — V Hub Cinema", m.title),

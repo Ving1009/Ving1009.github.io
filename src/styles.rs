@@ -348,10 +348,19 @@ select option:checked {
 }
 
 .brand-symbol {
-  width: 38px;
-  height: 38px;
-  border-radius: 10px;
+  width: 40px;
+  height: 40px;
+  border-radius: 11px;
   flex: 0 0 auto;
+  object-fit: cover;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 4px 16px rgba(225, 29, 72, 0.24);
+  transition: border-color 180ms var(--ease), box-shadow 180ms var(--ease);
+}
+
+.brand:hover .brand-symbol {
+  border-color: rgba(244, 63, 94, 0.55);
+  box-shadow: 0 6px 20px rgba(225, 29, 72, 0.4);
 }
 
 .brand-text {

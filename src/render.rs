@@ -426,7 +426,7 @@ pub fn render_player_episodes_html(
         return String::new();
     }
     let thumb = if movie.thumbnail.is_empty() {
-        "logo.svg"
+        "logo.png"
     } else {
         &movie.thumbnail
     };

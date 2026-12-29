@@ -7,7 +7,7 @@ pub fn build_app_template() -> String {
     <header class="site-header" id="siteHeader">
       <div class="header-inner">
         <button class="brand" id="homeButton" type="button" data-focusable aria-label="V Hub Cinema — Về trang chủ">
-          <img class="brand-symbol" src="logo.svg" alt="" width="40" height="40">
+          <img class="brand-symbol" src="logo.png?v=20261230-0150" alt="" width="40" height="40">
           <span class="brand-text">
             <strong>V HUB</strong>
             <small>CINEMA</small>
@@ -295,7 +295,7 @@ pub fn build_app_template() -> String {
           </section>
 
           <div class="watch-channel">
-            <img class="watch-channel-avatar" id="playerChannelPoster" src="logo.svg" alt="" width="48" height="48" loading="lazy">
+            <img class="watch-channel-avatar" id="playerChannelPoster" src="logo.png?v=20261230-0150" alt="" width="48" height="48" loading="lazy">
             <div class="watch-channel-copy">
               <strong>V Hub Cinema</strong>
               <span id="playerChannelSubtitle">Chọn phần và tập trong danh sách bên cạnh</span>
