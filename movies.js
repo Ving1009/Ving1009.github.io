@@ -2,6 +2,114 @@
 // episodes luôn được tạo với các trường id, title và videoUrl.
 window.MOVIE_DATA = [
     {
+    id: "tu-chien-tren-khong",
+    title: "Tử Chiến Trên Không",
+    thumbnail: "https://img.nguonc.com/images/img-7836fbc06da6f3b2510c87156e6ff70f07fa4ea1de35a3aedbc2affff224ec7b.jpg",
+    description: "Tử Chiến Trên Không là phim điện ảnh hành động - kịch tính, được lấy cảm hứng từ vụ cướp máy bay có thật tại Việt Nam sau năm 1975.",
+    category: ["Phim lẻ"],
+    genres: ["Hành Động", "Hình Sự", "Gây Cấn"],
+    year: 2025,
+    isNew: true,
+    seasons: [
+      {
+        name: "Vietsub",
+        episodes: [
+          { id: "tu-chien-tren-khong-vs-full", title: "Full", videoUrl: "https://embed14.streamc.xyz/embed.php?hash=605171cc5ba3f871b4b6b8ce90118c89" }
+        ]
+      }
+    ]
+  },
+    {
+    id: "tham-tu-kien-ky-an-khong-dau",
+    title: "Thám Tử Kiên: Kỳ Án Không Đầu",
+    thumbnail: "https://img.nguonc.com/images/img-672017ec133fc04f666604df3309c766bb7b817144b6159d49414112559a445a.jpg",
+    description: "Một chuỗi án mạng kinh hoàng tại một ngôi làng hẻo lánh – nơi liên tiếp xảy ra tám vụ giết người với cùng một đặc điểm rợn người: tất cả nạn nhân đều không còn đầu. Thám Tử Kiên phải đối mặt với vụ án khủng khiếp gây hoang mang tột độ cho dân làng. Ai sẽ là nạn nhân tiếp theo trong chuỗi án mạng rùng rợn? Kiên có tìm ra mấu chốt để lần theo dấu vết hung thủ?",
+    category: ["Phim lẻ"],
+    genres: ["Hành Động", "Kinh Dị", "Bí Ẩn", "Gây Cấn", "Hình Sự", "Lịch Sử"],
+    year: 2025,
+    isNew: true,
+    seasons: [
+      {
+        name: "Vietsub",
+        episodes: [
+          { id: "tham-tu-kien-ky-an-khong-dau-vs-full", title: "Full", videoUrl: "https://embed12.streamc.xyz/embed.php?hash=e892e6b2754a9d4a3133f616c835a021" }
+        ]
+      }
+    ]
+  },
+    {
+    id: "nha-ba-nu",
+    title: "Nhà Bà Nữ",
+    thumbnail: "https://img.nguonc.com/images/img-7ec71c1acd070a8dff41d357c415c53d647eca1cbfc60f6a5bbc66584854efda.jpg",
+    description: "Câu chuyện xoay quanh gia đình bà Nữ gồm ba thế hệ sống cùng nhau trong một ngôi nhà. Bà Nữ một tay cáng đáng mọi sự, nổi tiếng với quán bánh canh cua và cũng khét tiếng với việc kiểm soát cuộc sống của tất cả mọi người, từ con gái đến con rể. Mọi chuyện diễn ra bình thường cho đến khi cô con gái út si mê anh chàng điển trai xuất thân từ một gia đình giàu có. Truyện phim khắc họa mối quan hệ phức tạp, đa chiều xảy ra với các thành viên trong gia đình. Câu tagline (thông điệp) chính \"Ai cũng có lỗi, nhưng ai cũng nghĩ mình là... nạn nhân\" chứa nhiều ẩn ý về nội dung bộ phim muốn gửi gắm.",
+    category: ["Phim lẻ"],
+    genres: ["Hài", "Chính Kịch"],
+    year: 2023,
+    isNew: true,
+    seasons: [
+      {
+        name: "Vietsub",
+        episodes: [
+          { id: "nha-ba-nu-vs-full", title: "Full", videoUrl: "https://embed.streamc.xyz/embed.php?hash=522a66ab98280a3a15e0145f3f74facc" }
+        ]
+      }
+    ]
+  },
+    {
+    id: "bo-tu-bao-thu",
+    title: "Bộ Tứ Báo Thủ",
+    thumbnail: "https://img.nguonc.com/images/img-ef32ca2369b74066424a5c19471bef493db21604960eac1ef1e6bf3f467110eb.jpg",
+    description: "Bộ tứ báo thủ bao gồm Chét-Xi-Cà, Dì Bốn, Cậu Mười Một, Con Kiều chính thức xuất hiện cùng với phi vụ báo thế kỉ. Nghe nói kế hoạch tiếp theo là ở Đà Lạt, liệu bốn báo thủ sẽ quậy Tết tung nóc cỡ nào?",
+    category: ["Phim lẻ"],
+    genres: ["Hài", "Lãng Mạn", "Gây Cấn", "Tình Cảm"],
+    year: 2025,
+    isNew: true,
+    seasons: [
+      {
+        name: "Vietsub",
+        episodes: [
+          { id: "bo-tu-bao-thu-vs-full", title: "Full", videoUrl: "https://embed1.streamc.xyz/embed.php?hash=f2cd9de3e67458247ca8b488c378f935" }
+        ]
+      }
+    ]
+  },
+    {
+    id: "lam-giau-voi-ma",
+    title: "Làm Giàu Với Ma",
+    thumbnail: "https://img.nguonc.com/images/img-e78f131d09270ad15c43d7a7c2d3f3c4e82c8abfa15d45a81130c6535718bcd0.jpg",
+    description: "Trong Làm Giàu Với Ma, Tuấn Trần vào vai Lanh - một thanh niên lêu lổng, ngỗ ngược, dính vào cờ bạc nợ nần. Trên quãng đường chạy trốn khỏi đám giang hồ chủ nợ hung hăng, anh vô tình \"đụng\" phải ma nữ Na (Diệp Bảo Ngọc) và bị cô nàng nhờ vả giúp mình tìm gặp đứa con mà cô đã phải lìa xa từ lúc chào đời. Đổi lại, cô sẽ dùng quyền năng tâm linh để giúp anh \"làm giàu\".",
+    category: ["Phim lẻ"],
+    genres: ["Hài", "Gia Đình", "Kinh Dị"],
+    year: 2024,
+    isNew: true,
+    seasons: [
+      {
+        name: "Vietsub",
+        episodes: [
+          { id: "lam-giau-voi-ma-vs-full", title: "Full", videoUrl: "https://embed1.streamc.xyz/embed.php?hash=617f8ee5f08c05dee596f82de7c30888" }
+        ]
+      }
+    ]
+  },
+    {
+    id: "nha-gia-tien",
+    title: "Nhà Gia Tiên",
+    thumbnail: "https://img.nguonc.com/images/img-d1a3f31a4dba39cbaa97b709bbda4eaf303aeeda160a247f81714b315abc741a.jpg",
+    description: "Nhà Gia Tiên xoay quanh câu chuyện đa góc nhìn về các thế hệ khác nhau trong một gia đình, có hai nhân vật chính là Gia Minh (Huỳnh Lập) và Mỹ Tiên (Phương Mỹ Chi). Trở về căn nhà gia tiên để quay các video “triệu view” trên mạng xã hội, Mỹ Tiên - một nhà sáng tạo nội dung thuộc thế hệ Z vốn không tin vào chuyện tâm linh, hoàn toàn mất kết nối với gia đình, bất ngờ nhìn thấy Gia Minh - người anh trai đã mất từ lâu. Để hồn ma của Gia Minh có thể siêu thoát và không tiếp tục làm phiền mình, Mỹ Tiên bắt tay cùng Gia Minh lên kế hoạch giữ lấy căn nhà gia tiên đang bị họ hàng tranh chấp, đòi ông nội chia tài sản. Đứng trước hàng loạt bí mật động trời trong căn nhà gia tiên, liệu Mỹ Tiên có vượt qua được tất cả để hoàn thành di nguyện của Gia Minh?",
+    category: ["Phim lẻ"],
+    genres: ["Hài", "Chính Kịch", "Gia Đình", "Kinh Dị"],
+    year: 2025,
+    isNew: true,
+    seasons: [
+      {
+        name: "Vietsub",
+        episodes: [
+          { id: "nha-gia-tien-vs-full", title: "Full", videoUrl: "https://embed13.streamc.xyz/embed.php?hash=402a9cc30e76bfb31353852228cd9392" }
+        ]
+      }
+    ]
+  },
+    {
     id: "mai",
     title: "Mai",
     thumbnail: "https://img.nguonc.com/images/img-c808d4e05d12d5dde1d8ba03c1a716549d1644f982897695cdb1727e625fe4ac.jpg",
