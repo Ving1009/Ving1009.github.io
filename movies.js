@@ -1,7 +1,351 @@
 // Dữ liệu phim: các phần cùng series được gom chung vào một mục.
 // episodes luôn được tạo với các trường id, title và videoUrl.
 window.MOVIE_DATA = [
-    {
+  {
+    id: "dua-con-cua-thoi-tiet",
+    title: "Đứa Con Của Thời Tiết",
+    thumbnail: "https://img.nguonc.com/images/img-fcf8694c7ea34bf22e226b3f58a1e9ec6fd863529ed7cfe6a01766fa3891644a.jpg",
+    description: "Xoay quanh cuộc sống của cậu thiếu niên Morishima Hodaka, ở độ tuổi “trẻ trâu” 16 mùa bánh trưng, sau khi đã quá chán cuộc sống tại vùng đảo xa nên cậu có ý định lên thành phố Tokyo để tìm kiếm thử thách của riêng mình. Thế nhưng, mọi việc dần trở nên không giống như cậu mong tưởng, cuộc sống trở nên túng thiếu giữa thành thị đắt đỏ để rồi cậu co mình lại cùn nỗi cô đơn nhớ nhà. Để có tiền trang trải, Hodaka viết bài cho một tờ tạp chí chuyên tin tức về những hiện tượng lạ thường. Nhưng đúng lúc mới đi làm thì trời cứ mưa mãi khiến cuộc sống xung quanh trở nên ảm đạm và càng não nề. Và rồi như một định mệnh ông trời sắp đặt, trong một con hẻm của thành phố đông đúc và bận rộn, Hodaka gặp một cô gái trẻ tên Hina Amano, một cô gái có khả năng kỳ lạ có thể làm ánh sáng trên bầu trời bừng sáng thông qua những lời nguyện cầu đặc biệt.",
+    category: ["Phim lẻ", "Hoạt hình"],
+    genres: ["Hoạt Hình", "Chính Kịch", "Lãng Mạn", "Tình Cảm", "Giả Tưởng"],
+    year: 2019,
+    isNew: true,
+    seasons: [
+      {
+        name: "Lồng Tiếng",
+        episodes: [
+          { id: "dua-con-cua-thoi-tiet-lt-full", title: "Full", videoUrl: "https://embed12.streamc.xyz/embed.php?hash=a510bef973be9ab94a4cfe2c1fb5574b" }
+        ]
+      },
+      {
+        name: "Vietsub",
+        episodes: [
+          { id: "dua-con-cua-thoi-tiet-vs-full", title: "Full", videoUrl: "https://embed14.streamc.xyz/embed.php?hash=c841f59c1e17f107b7a65a713364b577" }
+        ]
+      }
+    ]
+  },
+  {
+    id: "anh-em-super-mario",
+    title: "Anh Em Super Mario",
+    thumbnail: "https://img.nguonc.com/images/img-152676f4783267c0110cfd67157a38b380068703adff2263b7a453222ee7899d.jpg",
+    description: "The Super Mario Bros. Movie xoay quanh cuộc phiêu lưu ở thế giới Vương quốc Nấm của anh em thợ sửa ống nước Mario và Luigi. Sau khi tình cờ bước tới vùng đất lạ từ một ống nước, Luigi đã bị chia tách với Mario và rơi vào tay quái vật rùa xấu xa Bowser, hắn đang âm mưu độc chiếm thế giới. Trong lúc cố gắng tìm kiếm người anh em của mình, Mario đã chạm mặt anh bạn nấm Toad và công chúa Peach. Từ đây họ sát cánh bên nhau trên hành trình ngăn chặn thế lực hắc ám.",
+    category: ["Phim lẻ", "Hoạt hình"],
+    genres: ["Phiêu Lưu", "Hoạt Hình", "Hài", "Gia Đình", "Giả Tưởng"],
+    year: 2023,
+    isNew: true,
+    seasons: [
+      {
+        name: "Lồng Tiếng",
+        episodes: [
+          { id: "anh-em-super-mario-lt-full", title: "Full", videoUrl: "https://embed18.streamc.xyz/embed.php?hash=b612d82d6eac5dd6460e5f8b7411c5a0" }
+        ]
+      },
+      {
+        name: "Vietsub",
+        episodes: [
+          { id: "anh-em-super-mario-vs-full", title: "Full", videoUrl: "https://embed15.streamc.xyz/embed.php?hash=3c96e6a5fca2856a58b21962e9941d93" }
+        ]
+      }
+    ]
+  },
+  {
+    id: "phim-super-mario-thien-ha",
+    title: "Phim Super Mario Thiên Hà",
+    thumbnail: "https://img.nguonc.com/images/img-33ea6aeeb1e8727a0935f032c639a16d39dedf714e9f19a94a97c4e004be05ba.jpg",
+    description: "Nối tiếp thành công của phần phim đầu tiên, Mario và Luigi dấn thân vào một cuộc phiêu lưu ngoài sức tưởng tượng khi họ bị cuốn vào không gian sâu thẳm. Lần này, họ gặp gỡ Rosalina, người bảo vệ các vì sao và là \"mẹ\" của những sinh vật Luma đáng yêu. Cả nhóm phải hợp sức để ngăn chặn âm mưu thôn tính toàn bộ vũ trụ của Bowser, khi hắn đang thu thập các Grand Stars để xây dựng một đế chế thiên hà hùng mạnh. Phim hứa hẹn mang đến những màn rượt đuổi nghẹt thở giữa các hành tinh với trọng lực siêu thực và hình ảnh rực rỡ.",
+    category: ["Phim lẻ", "Hoạt hình"],
+    genres: ["Phiêu Lưu", "Hoạt Hình", "Hài", "Gia Đình", "Giả Tưởng"],
+    year: 2026,
+    isNew: true,
+    seasons: [
+      {
+        name: "Lồng Tiếng",
+        episodes: [
+          { id: "phim-super-mario-thien-ha-lt-full", title: "Full", videoUrl: "https://embed12.streamc.xyz/embed.php?hash=5c82277a2eae89a9ab8209035f820216" }
+        ]
+      },
+      {
+        name: "Vietsub",
+        episodes: [
+          { id: "phim-super-mario-thien-ha-vs-full", title: "Full", videoUrl: "https://embed12.streamc.xyz/embed.php?hash=d91d6d2d02417e96601cb8a31cbfcf01" }
+        ]
+      }
+    ]
+  },
+  {
+    id: "chu-heo-mau-do",
+    title: "Chú Heo Màu Đỏ",
+    thumbnail: "https://img.nguonc.com/images/img-142c5b2d5a163cb0cddafc79b60cdcbedc686ae83d750ecaf72b8a5972cf3e3e.jpg",
+    description: "Không tặc hoành hành khắp vùng biển Adriatic và chỉ có tay phi công người Ý này mới đủ can trường để đương đầu với chúng. Có điều, ông ta là phi công nửa người nửa heo.",
+    category: ["Phim lẻ", "Hoạt hình"],
+    genres: ["Phiêu Lưu", "Hoạt Hình", "Hài", "Gia Đình", "Giả Tưởng"],
+    year: 1992,
+    isNew: true,
+    seasons: [
+      {
+        name: "Thuyết Minh",
+        episodes: [
+          { id: "chu-heo-mau-do-tm-full", title: "Full", videoUrl: "https://embed14.streamc.xyz/embed.php?hash=cec437a3006a4e6e47ebb0eabec55c62" }
+        ]
+      },
+      {
+        name: "Vietsub",
+        episodes: [
+          { id: "chu-heo-mau-do-vs-full", title: "Full", videoUrl: "https://embed13.streamc.xyz/embed.php?hash=83aa1bf476d8e09ddc2c7c5c3e893e10" }
+        ]
+      }
+    ]
+  },
+  {
+    id: "pokemon-mewtwo-phan-cong-tien-hoa",
+    title: "Pokémon: Mewtwo Phản Công - Tiến Hóa",
+    thumbnail: "https://img.nguonc.com/images/img-85e9c9de69c17e1a9ae293002e5e7f91db78da38ec86ff758268ea7e95954471.jpg",
+    description: "Sau khi nhận lời mời của một huấn luyện viên bí ẩn, Ash, Misty và Brock gặp Mewtwo – một Pokémon nhân tạo muốn gây chiến.",
+    category: ["Phim lẻ", "Hoạt hình"],
+    genres: ["Hành Động", "Phiêu Lưu", "Hoạt Hình", "Gia Đình", "Giả Tưởng"],
+    year: 2019,
+    isNew: true,
+    seasons: [
+      {
+        name: "Lồng Tiếng",
+        episodes: [
+          { id: "pokemon-mewtwo-phan-cong-tien-hoa-lt-full", title: "Full", videoUrl: "https://embed12.streamc.xyz/embed.php?hash=887f326fd117da2717feb0b333a1c1cf" }
+        ]
+      },
+      {
+        name: "Vietsub",
+        episodes: [
+          { id: "pokemon-mewtwo-phan-cong-tien-hoa-vs-full", title: "Full", videoUrl: "https://embed13.streamc.xyz/embed.php?hash=f16119569076d36453a4184868aff45b" }
+        ]
+      }
+    ]
+  },
+  {
+    id: "ultraman-troi-day",
+    title: "Ultraman: Trỗi Dậy",
+    thumbnail: "https://img.nguonc.com/images/img-acce6536e1c3f14cea67da7b4b7b1dfbb73d21841fad3dad205b5d128188f331.jpg",
+    description: "Bất đắc dĩ trở về nhà để đảm nhận nhiệm vụ Ultraman của bố mình, vận động viên ngôi sao nọ bảo vệ Tokyo khỏi đám quái vật khổng lồ và trở thành anh hùng huyền thoại.",
+    category: ["Phim lẻ", "Hoạt hình"],
+    genres: ["Hành Động", "Hoạt Hình", "Gia Đình", "Khoa Học Viễn Tưởng"],
+    year: 2024,
+    isNew: true,
+    seasons: [
+      {
+        name: "Lồng Tiếng",
+        episodes: [
+          { id: "ultraman-troi-day-lt-full", title: "Full", videoUrl: "https://embed2.streamc.xyz/embed.php?hash=e1e983f029ad16d62c0aba4c45220459" }
+        ]
+      },
+      {
+        name: "Vietsub",
+        episodes: [
+          { id: "ultraman-troi-day-vs-full", title: "Full", videoUrl: "https://embed2.streamc.xyz/embed.php?hash=6337e9d8e737da703efb59273dae2f08" }
+        ]
+      }
+    ]
+  },
+  {
+    id: "chuyen-cong-chua-kaguya",
+    title: "Chuyện Công Chúa Kaguya",
+    thumbnail: "https://img.nguonc.com/images/img-c849500cf1a942be1983ad3e487c164eb061b3bafddb3a6db874a8ad344e6226.jpg",
+    description: "Một nàng tiên kỳ diệu bước ra từ ống tre nhanh chóng lớn lên thành thiếu nữ xinh đẹp, để rồi bị bao người theo đuổi trong say đắm.",
+    category: ["Phim lẻ", "Hoạt hình"],
+    genres: ["Hoạt Hình", "Chính Kịch"],
+    year: 2013,
+    isNew: true,
+    seasons: [
+      {
+        name: "Lồng Tiếng",
+        episodes: [
+          { id: "chuyen-cong-chua-kaguya-lt-full", title: "Full", videoUrl: "https://embed14.streamc.xyz/embed.php?hash=d8717ed8df22962a24817d8d50e43526" }
+        ]
+      },
+      {
+        name: "Vietsub",
+        episodes: [
+          { id: "chuyen-cong-chua-kaguya-vs-full", title: "Full", videoUrl: "https://embed12.streamc.xyz/embed.php?hash=512c72e61bcea43b23a467006eb82f22" }
+        ]
+      }
+    ]
+  },
+  {
+    id: "than-lorax",
+    title: "Thần Lorax",
+    thumbnail: "https://img.nguonc.com/images/img-f10fd309abb5329c26892e3c4a8c0e0de956f183e85970ff8950e768894e9338.jpg",
+    description: "Trong bản chuyển thể từ tác phẩm kinh điển của Dr. Seuss này, Thần Lorax sống trong rừng phải ngăn anh chàng thiển cận Once-ler không phá hoại môi trường để kiếm lợi.",
+    category: ["Phim lẻ", "Hoạt hình"],
+    genres: ["Hoạt Hình", "Gia Đình"],
+    year: 2012,
+    isNew: true,
+    seasons: [
+      {
+        name: "Lồng Tiếng",
+        episodes: [
+          { id: "than-lorax-lt-full", title: "Full", videoUrl: "https://embed14.streamc.xyz/embed.php?hash=6bf4adb08e781171f23ae693a0b3643d" }
+        ]
+      },
+      {
+        name: "Vietsub",
+        episodes: [
+          { id: "than-lorax-vs-full", title: "Full", videoUrl: "https://embed18.streamc.xyz/embed.php?hash=09c18b34d00bd5284ae48251467aff29" }
+        ]
+      }
+    ]
+  },
+  {
+    id: "totto-chan-co-be-ben-cua-so",
+    title: "Totto-Chan: Cô Bé Bên Cửa Sổ",
+    thumbnail: "https://img.nguonc.com/images/img-f6860170f093d3ed961943c835bd2123b9088a204b8ed2b015c6b302a4aa90d9.jpg",
+    description: "Sau khi không phù hợp với trường tiểu học ban đầu, Totto Chan đi học tại Tomoe Gakuen. Tại đây, cô gặp những học sinh đặc biệt và học được những điều mới mẻ, ngay cả khi Nhật Bản rơi vào chiến tranh.",
+    category: ["Phim lẻ", "Hoạt hình"],
+    genres: ["Hoạt Hình", "Chính Kịch", "Gia Đình"],
+    year: 2023,
+    isNew: true,
+    seasons: [
+      {
+        name: "Lồng Tiếng",
+        episodes: [
+          { id: "totto-chan-co-be-ben-cua-so-lt-full", title: "Full", videoUrl: "https://embed2.streamc.xyz/embed.php?hash=8ae03ee45e3a943d9e510f06e1175962" }
+        ]
+      },
+      {
+        name: "Vietsub",
+        episodes: [
+          { id: "totto-chan-co-be-ben-cua-so-vs-full", title: "Full", videoUrl: "https://embed3.streamc.xyz/embed.php?hash=006c98d6450807197c864f5916ece2f7" }
+        ]
+      }
+    ]
+  },
+  {
+    id: "the-gioi-kia",
+    title: "Thế Giới Kia",
+    thumbnail: "https://img.nguonc.com/images/img-d733bf485c92f3c0c93b78cf5f50fb14471a0a555db35322d19eca938f0404c1.jpg",
+    description: "Trên đường về nhà sau buổi tập bóng rổ, Kotona mời Haru và Yū đến một quán cà phê bánh crêpe, nhưng Yū ngồi xe lăn trở về nhà sau khi họ gặp phải các bước trên đường. Sau đó trong một con hẻm sau, Kotona nhận thấy rằng cô ấy đang bị theo sau bởi một nhân vật trùm đầu màu đen. Kotona liên lạc với Yū, người đã đến quá muộn vì hình bóng đâm vào cô. Haru đến và cố gắng đưa Kotona đến bệnh viện, nhưng cả anh và Yū đột nhiên bị đưa đến một thế giới không xác định, nơi sau này được tiết lộ là vương quốc của Evermore.",
+    category: ["Phim lẻ", "Hoạt hình"],
+    genres: ["Hành Động", "Phiêu Lưu", "Hoạt Hình", "Gia Đình", "Giả Tưởng", "Lãng Mạn", "Tình Cảm"],
+    year: 2019,
+    isNew: true,
+    seasons: [
+      {
+        name: "Lồng Tiếng",
+        episodes: [
+          { id: "the-gioi-kia-lt-full", title: "Full", videoUrl: "https://embed12.streamc.xyz/embed.php?hash=3d76c3c176bab782c28a4219a3065310" }
+        ]
+      },
+      {
+        name: "Vietsub",
+        episodes: [
+          { id: "the-gioi-kia-vs-full", title: "Full", videoUrl: "https://embed11.streamc.xyz/embed.php?hash=ca2a27e39e5497befacf0de794b35c8e" }
+        ]
+      }
+    ]
+  },
+  {
+    id: "cuoc-chien-gau-truc",
+    title: "Cuộc Chiến Gấu Trúc",
+    thumbnail: "https://img.nguonc.com/images/img-f4aeeb420c2850481029aea20ecbfe32f241307d2d4de714379973b478eff5c9.jpg",
+    description: "Bị đẩy khỏi khu rừng bởi sự phát triển của con người, gấu mèo hoang dã tại đồi Tama chống trả bằng năng lực thay đổi hình dạng — nếu biết sử dụng năng lực đó đúng cách.",
+    category: ["Phim lẻ", "Hoạt hình"],
+    genres: ["Phiêu Lưu", "Hoạt Hình", "Giả Tưởng"],
+    year: 1994,
+    isNew: true,
+    seasons: [
+      {
+        name: "Lồng Tiếng",
+        episodes: [
+          { id: "cuoc-chien-gau-truc-lt-full", title: "Full", videoUrl: "https://embed14.streamc.xyz/embed.php?hash=28bc68d0c01baec2ec136173d8063a76" }
+        ]
+      },
+      {
+        name: "Vietsub",
+        episodes: [
+          { id: "cuoc-chien-gau-truc-vs-full", title: "Full", videoUrl: "https://embed13.streamc.xyz/embed.php?hash=90ba0dc8303b4ce00bcda6a5f49a9d1d" }
+        ]
+      }
+    ]
+  },
+  {
+    id: "shin-cau-be-but-chi-movie",
+    title: "Shin - Cậu Bé Bút Chì Movie",
+    thumbnail: "https://img.nguonc.com/images/img-4f04ad1ff1606bfa56d25946068c4b9ba7c568687ab7fc6eda2fa4fbeae6be8d.jpg",
+    description: "Tuyển tập 11 phần phim điện ảnh chiếu rạp của Shin - Cậu Bé Bút Chì với đầy đủ bản Lồng Tiếng và Vietsub.",
+    category: ["Phim lẻ", "Hoạt hình"],
+    genres: ["Hoạt Hình", "Phiêu Lưu", "Hài", "Gia Đình"],
+    year: 2008,
+    isNew: true,
+    seasons: [
+      {
+        name: "Movie • Lồng Tiếng",
+        episodes: [
+          { id: "shin-cau-be-but-chi-16-sieu-con-bao-hung-hang-moi-goi-dung-si-kinpoko-lt", title: "Shin - Cậu Bé Bút Chì 16: Siêu Cơn Bão Hung Hăng Mời Gọi! Dũng Sĩ Kinpoko", videoUrl: "https://embed2.streamc.xyz/embed.php?hash=227ce21a03836cdf286f7aab24c9bd81" },
+          { id: "shin-cau-be-but-chi-17-gam-vuong-quoc-hoang-da-kasukabe-lt", title: "Shin - Cậu Bé Bút Chì 17: Gầm! Vương Quốc Hoang Dã Kasukabe", videoUrl: "https://embed14.streamc.xyz/embed.php?hash=0d335078483ff86c1b227c7711925eb4" },
+          { id: "shin-cau-be-but-chi-18-khong-gian-sieu-dang-co-dau-goi-bao-cua-ora-lt", title: "Shin - Cậu Bé Bút Chì 18: Không Gian Siêu Đẳng! Cô Dâu Gọi Bão Của Ora", videoUrl: "https://embed13.streamc.xyz/embed.php?hash=c635bd031e1d8c8c58fc95cb5255ad11" },
+          { id: "shin-cau-be-but-chi-19-chien-dich-diep-vien-hoang-kim-xong-vao-con-bao-lt", title: "Shin - Cậu Bé Bút Chì 19: Chiến Dịch Điệp Viên Hoàng Kim Xông Vào Cơn Bão", videoUrl: "https://embed11.streamc.xyz/embed.php?hash=a575d929bc1bc4859f312253773ee254" },
+          { id: "shin-cau-be-but-chi-20-con-bao-hung-hang-goi-moi-shin-va-cong-chua-vu-tru-lt", title: "Shin - Cậu Bé Bút Chì 20: Cơn Bão Hung Hăng Gọi Mời! Shin Và Công Chúa Vũ Trụ", videoUrl: "https://embed14.streamc.xyz/embed.php?hash=cbab4eda827f644b8911ae7f86a9a909" },
+          { id: "shin-cau-be-but-chi-21-ngon-tuyet-su-song-con-cua-nguoi-sang-an-hang-b-lt", title: "Shin - Cậu Bé Bút Chì 21: Ngon Tuyệt! Sự Sống Còn Của Người Sàng Ăn Hạng B!!", videoUrl: "https://embed18.streamc.xyz/embed.php?hash=349aff9c63e205066b29041ddcd66f9c" },
+          { id: "shin-cau-be-but-chi-22-gachinko-nguoi-may-phan-cong-to-chan-lt", title: "Shin - Cậu Bé Bút Chì 22: Gachinko! Người Máy Phản Công To-chan", videoUrl: "https://embed15.streamc.xyz/embed.php?hash=2340e8a3b1ce706e852e58589c386fd0" },
+          { id: "shin-cau-be-but-chi-23-chuyen-chuyen-nha-cuoc-tan-cong-cua-doi-quan-xuong-rong-lt", title: "Shin - Cậu Bé Bút Chì 23: Chuyện Chuyển Nhà! Cuộc Tấn Công Của Đội Quân Xương Rồng!", videoUrl: "https://embed10.streamc.xyz/embed.php?hash=831312271a9b1d98cfbb6876a4580e2b" },
+          { id: "shin-cau-be-but-chi-31-dai-chien-sieu-nang-luc-sushi-bay-lt", title: "Shin - Cậu Bé Bút Chì 31: Đại Chiến Siêu Năng Lực ~ Sushi Bay ~", videoUrl: "https://embed11.streamc.xyz/embed.php?hash=05524b7e8fb3bb6da341a854d87d346a" },
+          { id: "shin-cau-be-but-chi-32-nhat-ky-khung-long-cua-minh-lt", title: "Shin - Cậu Bé Bút Chì 32: Nhật Ký Khủng Long Của Mình", videoUrl: "https://embed13.streamc.xyz/embed.php?hash=0430881dc3c6e77191f4e5e93daeda28" },
+          { id: "shin-cau-be-but-chi-nong-bong-tay-nhung-vu-cong-sieu-cay-kasukabe-lt", title: "Shin Cậu Bé Bút Chì: Nóng Bỏng Tay! Những Vũ Công Siêu Cay Kasukabe", videoUrl: "https://embed18.streamc.xyz/embed.php?hash=102e229cea278771bb2e96f508522296" }
+        ]
+      },
+      {
+        name: "Movie • Vietsub",
+        episodes: [
+          { id: "shin-cau-be-but-chi-16-sieu-con-bao-hung-hang-moi-goi-dung-si-kinpoko-vs", title: "Shin - Cậu Bé Bút Chì 16: Siêu Cơn Bão Hung Hăng Mời Gọi! Dũng Sĩ Kinpoko", videoUrl: "https://embed14.streamc.xyz/embed.php?hash=e376393830155acdc56118d1e3a90af4" },
+          { id: "shin-cau-be-but-chi-17-gam-vuong-quoc-hoang-da-kasukabe-vs", title: "Shin - Cậu Bé Bút Chì 17: Gầm! Vương Quốc Hoang Dã Kasukabe", videoUrl: "https://embed2.streamc.xyz/embed.php?hash=e75a3d33ce1ded93df4c799ab16d0784" },
+          { id: "shin-cau-be-but-chi-18-khong-gian-sieu-dang-co-dau-goi-bao-cua-ora-vs", title: "Shin - Cậu Bé Bút Chì 18: Không Gian Siêu Đẳng! Cô Dâu Gọi Bão Của Ora", videoUrl: "https://embed13.streamc.xyz/embed.php?hash=46fbeabffe670f92c00479274a9e01a9" },
+          { id: "shin-cau-be-but-chi-19-chien-dich-diep-vien-hoang-kim-xong-vao-con-bao-vs", title: "Shin - Cậu Bé Bút Chì 19: Chiến Dịch Điệp Viên Hoàng Kim Xông Vào Cơn Bão", videoUrl: "https://embed13.streamc.xyz/embed.php?hash=98ffa59b667dadb288cffccd4b4811ae" },
+          { id: "shin-cau-be-but-chi-20-con-bao-hung-hang-goi-moi-shin-va-cong-chua-vu-tru-vs", title: "Shin - Cậu Bé Bút Chì 20: Cơn Bão Hung Hăng Gọi Mời! Shin Và Công Chúa Vũ Trụ", videoUrl: "https://embed14.streamc.xyz/embed.php?hash=efcfa3c6c0dc13a3bd0503346a2c0e18" },
+          { id: "shin-cau-be-but-chi-21-ngon-tuyet-su-song-con-cua-nguoi-sang-an-hang-b-vs", title: "Shin - Cậu Bé Bút Chì 21: Ngon Tuyệt! Sự Sống Còn Của Người Sàng Ăn Hạng B!!", videoUrl: "https://embed15.streamc.xyz/embed.php?hash=06edecbaac46a8b449bf277b02ea4e31" },
+          { id: "shin-cau-be-but-chi-22-gachinko-nguoi-may-phan-cong-to-chan-vs", title: "Shin - Cậu Bé Bút Chì 22: Gachinko! Người Máy Phản Công To-chan", videoUrl: "https://embed14.streamc.xyz/embed.php?hash=55c3ffd92eb4dede9a71624349ed9206" },
+          { id: "shin-cau-be-but-chi-23-chuyen-chuyen-nha-cuoc-tan-cong-cua-doi-quan-xuong-rong-vs", title: "Shin - Cậu Bé Bút Chì 23: Chuyện Chuyển Nhà! Cuộc Tấn Công Của Đội Quân Xương Rồng!", videoUrl: "https://embed1.streamc.xyz/embed.php?hash=769d5e1a7fa5015cb8bb9a38da538a2b" },
+          { id: "shin-cau-be-but-chi-31-dai-chien-sieu-nang-luc-sushi-bay-vs", title: "Shin - Cậu Bé Bút Chì 31: Đại Chiến Siêu Năng Lực ~ Sushi Bay ~", videoUrl: "https://embed12.streamc.xyz/embed.php?hash=6d7aecf27831f9198764d7b6d56d04d2" },
+          { id: "shin-cau-be-but-chi-32-nhat-ky-khung-long-cua-minh-vs", title: "Shin - Cậu Bé Bút Chì 32: Nhật Ký Khủng Long Của Mình", videoUrl: "https://embed12.streamc.xyz/embed.php?hash=42d927f5c388c3b392ac1f6403eb5ac8" },
+          { id: "shin-cau-be-but-chi-nong-bong-tay-nhung-vu-cong-sieu-cay-kasukabe-vs", title: "Shin Cậu Bé Bút Chì: Nóng Bỏng Tay! Những Vũ Công Siêu Cay Kasukabe", videoUrl: "https://embed18.streamc.xyz/embed.php?hash=cffab98457685c6326f6e5bcee22c1c6" }
+        ]
+      }
+    ]
+  },
+  {
+    id: "naruto-movie",
+    title: "Naruto Movie",
+    thumbnail: "https://img.nguonc.com/images/img-458023e93224621c86a1d32c77be12b71f841f509a0fa24f8fabbeb924cf9d34.jpg",
+    description: "Tuyển tập 7 phần phim điện ảnh Naruto & Naruto Shippuden Movie với đầy đủ bản Lồng Tiếng và Vietsub.",
+    category: ["Phim lẻ", "Hoạt hình"],
+    genres: ["Hành Động", "Phiêu Lưu", "Hoạt Hình", "Giả Tưởng"],
+    year: 2004,
+    isNew: true,
+    seasons: [
+      {
+        name: "Movie • Lồng Tiếng",
+        episodes: [
+          { id: "naruto-movie-1-cuoc-chien-o-tuyet-quoc-lt", title: "Naruto Movie 1: Cuộc Chiến Ở Tuyết Quốc", videoUrl: "https://embed13.streamc.xyz/embed.php?hash=e7e7ae274b985ef05b6514fe031c6e13" },
+          { id: "naruto-movie-2-huyen-thoai-da-gelel-lt", title: "Naruto Movie 2: Huyền Thoại Đá Gelel", videoUrl: "https://embed12.streamc.xyz/embed.php?hash=43a235763633a36be783a4c3e5f40c98" },
+          { id: "naruto-shippuden-movie-2-nhiem-vu-bi-mat-lt", title: "Naruto Shippuden Movie 2: Nhiệm Vụ Bí Mật", videoUrl: "https://embed11.streamc.xyz/embed.php?hash=f28e41d8c2c3fe1e849d923d006da53e" },
+          { id: "naruto-shippuden-movie-3-nguoi-ke-thua-hoa-chi-lt", title: "Naruto Shippuden Movie 3: Người Kế Thừa Hỏa Chí", videoUrl: "https://embed11.streamc.xyz/embed.php?hash=c0561ff4f62f76e2bcf9ac95466e3515" },
+          { id: "naruto-shippuden-movie-4-toa-thap-bi-mat-lt", title: "Naruto Shippuden Movie 4: Tòa Tháp Bị Mất", videoUrl: "https://embed12.streamc.xyz/embed.php?hash=f9e12808b2ba5bb635d6af92b1def57a" },
+          { id: "naruto-shippuden-movie-5-huyet-nguc-lt", title: "Naruto Shippuden Movie 5: Huyết Ngục", videoUrl: "https://embed12.streamc.xyz/embed.php?hash=b0ea26cc8090d94093e09ab06dfb4f46" },
+          { id: "naruto-shippuden-movie-6-duong-toi-ninja-lt", title: "Naruto Shippuden Movie 6: Đường Tới Ninja", videoUrl: "https://embed11.streamc.xyz/embed.php?hash=f5a89ef0362e10022ada478cdf0dba12" }
+        ]
+      },
+      {
+        name: "Movie • Vietsub",
+        episodes: [
+          { id: "naruto-movie-1-cuoc-chien-o-tuyet-quoc-vs", title: "Naruto Movie 1: Cuộc Chiến Ở Tuyết Quốc", videoUrl: "https://embed12.streamc.xyz/embed.php?hash=a5272ecc1f4c52cceeb34933e67423dc" },
+          { id: "naruto-movie-2-huyen-thoai-da-gelel-vs", title: "Naruto Movie 2: Huyền Thoại Đá Gelel", videoUrl: "https://embed13.streamc.xyz/embed.php?hash=df951b2f9956ca27570c796c5b1394ea" },
+          { id: "naruto-shippuden-movie-2-nhiem-vu-bi-mat-vs", title: "Naruto Shippuden Movie 2: Nhiệm Vụ Bí Mật", videoUrl: "https://embed18.streamc.xyz/embed.php?hash=0fbd398102465c36e9ef02291ba9b290" },
+          { id: "naruto-shippuden-movie-3-nguoi-ke-thua-hoa-chi-vs", title: "Naruto Shippuden Movie 3: Người Kế Thừa Hỏa Chí", videoUrl: "https://embed11.streamc.xyz/embed.php?hash=aac1cd479c5bcd4856869c18c26ccaf5" },
+          { id: "naruto-shippuden-movie-4-toa-thap-bi-mat-vs", title: "Naruto Shippuden Movie 4: Tòa Tháp Bị Mất", videoUrl: "https://embed11.streamc.xyz/embed.php?hash=3aee1d0cf6d3073ff9eeefebd3fe2d18" },
+          { id: "naruto-shippuden-movie-5-huyet-nguc-vs", title: "Naruto Shippuden Movie 5: Huyết Ngục", videoUrl: "https://embed13.streamc.xyz/embed.php?hash=f19d0314db3b9df3d566f6a36a4893a5" },
+          { id: "naruto-shippuden-movie-6-duong-toi-ninja-vs", title: "Naruto Shippuden Movie 6: Đường Tới Ninja", videoUrl: "https://embed12.streamc.xyz/embed.php?hash=8388c6203803e31e6a670d7ea7317447" }
+        ]
+      }
+    ]
+  },
+  {
     id: "tu-chien-tren-khong",
     title: "Tử Chiến Trên Không",
     thumbnail: "https://img.nguonc.com/images/img-7836fbc06da6f3b2510c87156e6ff70f07fa4ea1de35a3aedbc2affff224ec7b.jpg",
@@ -19,7 +363,7 @@ window.MOVIE_DATA = [
       }
     ]
   },
-    {
+  {
     id: "tham-tu-kien-ky-an-khong-dau",
     title: "Thám Tử Kiên: Kỳ Án Không Đầu",
     thumbnail: "https://img.nguonc.com/images/img-672017ec133fc04f666604df3309c766bb7b817144b6159d49414112559a445a.jpg",
@@ -37,7 +381,7 @@ window.MOVIE_DATA = [
       }
     ]
   },
-    {
+  {
     id: "nha-ba-nu",
     title: "Nhà Bà Nữ",
     thumbnail: "https://img.nguonc.com/images/img-7ec71c1acd070a8dff41d357c415c53d647eca1cbfc60f6a5bbc66584854efda.jpg",
@@ -55,7 +399,7 @@ window.MOVIE_DATA = [
       }
     ]
   },
-    {
+  {
     id: "bo-tu-bao-thu",
     title: "Bộ Tứ Báo Thủ",
     thumbnail: "https://img.nguonc.com/images/img-ef32ca2369b74066424a5c19471bef493db21604960eac1ef1e6bf3f467110eb.jpg",
@@ -73,7 +417,7 @@ window.MOVIE_DATA = [
       }
     ]
   },
-    {
+  {
     id: "lam-giau-voi-ma",
     title: "Làm Giàu Với Ma",
     thumbnail: "https://img.nguonc.com/images/img-e78f131d09270ad15c43d7a7c2d3f3c4e82c8abfa15d45a81130c6535718bcd0.jpg",
@@ -91,7 +435,7 @@ window.MOVIE_DATA = [
       }
     ]
   },
-    {
+  {
     id: "nha-gia-tien",
     title: "Nhà Gia Tiên",
     thumbnail: "https://img.nguonc.com/images/img-d1a3f31a4dba39cbaa97b709bbda4eaf303aeeda160a247f81714b315abc741a.jpg",
@@ -109,7 +453,7 @@ window.MOVIE_DATA = [
       }
     ]
   },
-    {
+  {
     id: "mai",
     title: "Mai",
     thumbnail: "https://img.nguonc.com/images/img-c808d4e05d12d5dde1d8ba03c1a716549d1644f982897695cdb1727e625fe4ac.jpg",
@@ -1476,7 +1820,13 @@ window.MOVIE_DATA = [
       {
         name: "Movie: Lần Tấn Công Cuối Cùng (2024) • Lồng Tiếng",
         episodes: [
-          { id: "dai-chien-nguoi-khong-lo-lan-tan-cong-cuoi-cung-full", title: "Full", videoUrl: "https://embed14.streamc.xyz/embed.php?hash=45ca8bcf01dfade8b9fc617c799021ae" }
+          { id: "dai-chien-nguoi-khong-lo-lan-tan-cong-cuoi-cung-lt-full", title: "Full", videoUrl: "https://embed14.streamc.xyz/embed.php?hash=45ca8bcf01dfade8b9fc617c799021ae" }
+        ]
+      },
+      {
+        name: "Movie: Lần Tấn Công Cuối Cùng (2024) • Vietsub",
+        episodes: [
+          { id: "dai-chien-nguoi-khong-lo-lan-tan-cong-cuoi-cung-vs-full", title: "Full", videoUrl: "https://embed15.streamc.xyz/embed.php?hash=56324e3806d280283366fb7fe2b74c71" }
         ]
       },
       {
@@ -1576,12 +1926,12 @@ window.MOVIE_DATA = [
     isNew: true,
     seasons: [
       {
-        name: "Movie",
+        name: "Movie • Lồng Tiếng",
         episodes: [
           { id: "conan-movie-1", title: "Movie 1: Quả Bom Chọc Trời", videoUrl: "https://embed11.streamc.xyz/embed.php?hash=12431887de49d3195fa2f7c8e340bdfc" },
           { id: "conan-movie-2", title: "Movie 2: Mục Tiêu Thứ 14", videoUrl: "https://embed11.streamc.xyz/embed.php?hash=14f5e0bce5f578d0d512b929ac9dab32" },
           { id: "conan-movie-3", title: "Movie 3: Ảo Thuật Gia Cuối Cùng Của Thế Kỷ", videoUrl: "https://embed13.streamc.xyz/embed.php?hash=23b601f75a66e884629dc76f5835d87e" },
-          { id: "conan-movie-4", title: "Movie 4: Thủ Phạm Trong Đôi Mắt", videoUrl: "https://embed11.streamc.xyz/embed.php?hash=63a47e19b74d70c97da770b85084ebfd" },
+          { id: "conan-movie-4", title: "Movie 4: Thủ Phạm Trong Đôi Mắt", videoUrl: "https://embed11.streamc.xyz/embed.php?hash=6eb647968d105ee3665057d33b516e12" },
           { id: "conan-movie-5", title: "Movie 5: Những Giây Phút Cuối Cùng Đến Thiên Đường", videoUrl: "https://embed15.streamc.xyz/embed.php?hash=8031c6caa4374290e369ec5284a523de" },
           { id: "conan-movie-6", title: "Movie 6: Bóng Ma Đường Baker", videoUrl: "https://embed15.streamc.xyz/embed.php?hash=a4697d82f5b247a4bf6559e0d47658f4" },
           { id: "conan-movie-7", title: "Movie 7: Mê Cung Trong Thành Phố Cổ", videoUrl: "https://embed13.streamc.xyz/embed.php?hash=70a71298cf88fe8ff95df397ac99d013" },
@@ -1606,6 +1956,36 @@ window.MOVIE_DATA = [
           { id: "conan-movie-26", title: "Movie 26: Tàu Ngầm Sắt Màu Đen", videoUrl: "https://embed15.streamc.xyz/embed.php?hash=5a6e9113ee6117e92f0d0aee38e302e6" },
           { id: "conan-movie-27", title: "Movie 27: Ngôi Sao 5 Cánh Triệu Đô", videoUrl: "https://embed15.streamc.xyz/embed.php?hash=71e546aa0c86ed1c407742e0aa9818a1" },
           { id: "conan-movie-28", title: "Movie 28: Dư Ảnh Của Độc Nhãn", videoUrl: "https://drive.google.com/file/d/1riUNajSVxDWEDXleUtYtRsSaESQcSDnn/preview" }
+        ]
+      },
+      {
+        name: "Movie • Vietsub",
+        episodes: [
+          { id: "conan-movie-1-vs", title: "Movie 1: Quả Bom Chọc Trời", videoUrl: "https://embed12.streamc.xyz/embed.php?hash=53433659c44dc72fa1eff59f40aab1e1" },
+          { id: "conan-movie-2-vs", title: "Movie 2: Mục Tiêu Thứ 14", videoUrl: "https://embed12.streamc.xyz/embed.php?hash=06506402b9ee1daa48c3f92fa40d2330" },
+          { id: "conan-movie-3-vs", title: "Movie 3: Ảo Thuật Gia Cuối Cùng Của Thế Kỷ", videoUrl: "https://embed12.streamc.xyz/embed.php?hash=d3b9173887cae53b7e56914f0a3b8257" },
+          { id: "conan-movie-4-vs", title: "Movie 4: Thủ Phạm Trong Đôi Mắt", videoUrl: "https://embed18.streamc.xyz/embed.php?hash=9d71dd4ac1255029185346c05fa2a3e2" },
+          { id: "conan-movie-5-vs", title: "Movie 5: Những Giây Phút Cuối Cùng Đến Thiên Đường", videoUrl: "https://embed14.streamc.xyz/embed.php?hash=8ec7d3632b77cbbac46aa1f60a912ef6" },
+          { id: "conan-movie-6-vs", title: "Movie 6: Bóng Ma Đường Baker", videoUrl: "https://embed14.streamc.xyz/embed.php?hash=0f95446e22d525ce172a90479630c15a" },
+          { id: "conan-movie-7-vs", title: "Movie 7: Mê Cung Trong Thành Phố Cổ", videoUrl: "https://embed12.streamc.xyz/embed.php?hash=10cf3b20999052e9565d40a166ffdf2d" },
+          { id: "conan-movie-8-vs", title: "Movie 8: Nhà Ảo Thuật Với Đôi Cánh Bạc", videoUrl: "https://embed12.streamc.xyz/embed.php?hash=90557ddfe9f6c802bec4b91f7670d0b0" },
+          { id: "conan-movie-9-vs", title: "Movie 9: Âm Mưu Trên Biển", videoUrl: "https://embed11.streamc.xyz/embed.php?hash=a714c00eca390052b8656cb56dc78c83" },
+          { id: "conan-movie-10-vs", title: "Movie 10: Lễ Cầu Hồn Của Thám Tử", videoUrl: "https://embed14.streamc.xyz/embed.php?hash=4a66864e0210849862174c1a82511a57" },
+          { id: "conan-movie-11-vs", title: "Movie 11: Kho Báu Dưới Đáy Đại Dương", videoUrl: "https://embed15.streamc.xyz/embed.php?hash=30e3986cea4e4d0c1697088ea91eba64" },
+          { id: "conan-movie-12-vs", title: "Movie 12: Tận Cùng Của Sự Sợ Hãi", videoUrl: "https://embed15.streamc.xyz/embed.php?hash=7299169ccfc19a6ad86c99921fe5c207" },
+          { id: "conan-movie-13-vs", title: "Movie 13: Truy Lùng Tổ Chức Áo Đen", videoUrl: "https://embed15.streamc.xyz/embed.php?hash=402a97f2cf25ec68231eabfb5ea47a2b" },
+          { id: "conan-movie-14-vs", title: "Movie 14: Con Tàu Biến Mất Giữa Trời Xanh", videoUrl: "https://embed12.streamc.xyz/embed.php?hash=c73fefd1c4126813d4e51f8a26e6cdd7" },
+          { id: "conan-movie-15-vs", title: "Movie 15: 15 Phút Tĩnh Lặng", videoUrl: "https://embed12.streamc.xyz/embed.php?hash=e4fc8f0291cdfbb79d3be41ed070f313" },
+          { id: "conan-movie-16-vs", title: "Movie 16: Tiền Đạo Thứ 11", videoUrl: "https://embed11.streamc.xyz/embed.php?hash=91fdb104edd682328efa36bb6c30a67a" },
+          { id: "conan-movie-17-vs", title: "Movie 17: Con Mắt Bí Ẩn Ngoài Biển Xa", videoUrl: "https://embed15.streamc.xyz/embed.php?hash=d6c925ae83ecad05dc17a4cf130111d4" },
+          { id: "conan-movie-18-vs", title: "Movie 18: Sát Thủ Bắn Tỉa Không Tưởng", videoUrl: "https://embed12.streamc.xyz/embed.php?hash=df69fe6ee9cb5450679619811a8bd32a" },
+          { id: "conan-movie-19-vs", title: "Movie 19: Hoa Hướng Dương Rực Lửa", videoUrl: "https://embed15.streamc.xyz/embed.php?hash=99a80be8221e05ddbc2d633b28ffc670" },
+          { id: "conan-movie-20-vs", title: "Movie 20: Cơn Ác Mộng Đen Tối", videoUrl: "https://embed14.streamc.xyz/embed.php?hash=7ed004ddb67e0502848c51a69b03cbbd" },
+          { id: "conan-movie-21-vs", title: "Movie 21: Bản Tình Ca Màu Đỏ Thẫm", videoUrl: "https://embed14.streamc.xyz/embed.php?hash=d4ab5a93a4d30e76e33e08339f56f7fd" },
+          { id: "conan-movie-22-vs", title: "Movie 22: Kẻ Hành Pháp Zero", videoUrl: "https://embed4.streamc.xyz/embed.php?hash=5a2004a816b5a3d6267518e79ed09a99" },
+          { id: "conan-movie-24-vs", title: "Movie 24: Viên Đạn Đỏ", videoUrl: "https://embed14.streamc.xyz/embed.php?hash=f1c48e5f6cf92a91861e31794dfda570" },
+          { id: "conan-movie-26-vs", title: "Movie 26: Tàu Ngầm Sắt Màu Đen", videoUrl: "https://embed14.streamc.xyz/embed.php?hash=ee53c727d418f5578530474735a970de" },
+          { id: "conan-movie-27-vs", title: "Movie 27: Ngôi Sao 5 Cánh Triệu Đô", videoUrl: "https://embed15.streamc.xyz/embed.php?hash=6d7f172a133d3addff15fdeeb6186a70" }
         ]
       }
     ]
@@ -1683,9 +2063,15 @@ window.MOVIE_DATA = [
     isNew: true,
     seasons: [
       {
-        name: "Your Name",
+        name: "Lồng Tiếng",
         episodes: [
-          { id: "your-name", title: "Your Name", videoUrl: "https://embed14.streamc.xyz/embed.php?hash=63afb639f02c4dfdbf7a686b353eca78" }
+          { id: "your-name-lt-full", title: "Full", videoUrl: "https://embed14.streamc.xyz/embed.php?hash=63afb639f02c4dfdbf7a686b353eca78" }
+        ]
+      },
+      {
+        name: "Vietsub",
+        episodes: [
+          { id: "your-name-vs-full", title: "Full", videoUrl: "https://embed15.streamc.xyz/embed.php?hash=9d114397dc13caa324314e0c867f182d" }
         ]
       }
     ]
@@ -1795,9 +2181,15 @@ window.MOVIE_DATA = [
         })
       },
       {
-        name: "Movie: Vô Hạn Thành",
+        name: "Movie: Vô Hạn Thành (2025) • Lồng Tiếng",
         episodes: [
-          { id: "vo-han-thanh", title: "Vô Hạn Thành", videoUrl: "https://drive.google.com/file/d/1NqyHmtBFgOjDyvCjGwogJgZtN7dqpAkk/preview" }
+          { id: "vo-han-thanh-lt-full", title: "Full", videoUrl: "https://embed12.streamc.xyz/embed.php?hash=6bd93a53ea465f001e39ed0d634aa7e7" }
+        ]
+      },
+      {
+        name: "Movie: Vô Hạn Thành (2025) • Vietsub",
+        episodes: [
+          { id: "vo-han-thanh-vs-full", title: "Full", videoUrl: "https://embed12.streamc.xyz/embed.php?hash=5ae680664d60fb13e52f623b87854f22" }
         ]
       }
     ]
@@ -1817,6 +2209,12 @@ window.MOVIE_DATA = [
         episodes: [
           { id: "gio-noi-lt-full", title: "Full", videoUrl: "https://embed14.streamc.xyz/embed.php?hash=7f8f29d15983a60677eb9fcd8dbc833e" }
         ]
+      },
+      {
+        name: "Vietsub",
+        episodes: [
+          { id: "gio-noi-vs-full", title: "Full", videoUrl: "https://embed12.streamc.xyz/embed.php?hash=b0ad6e4511371bb96393a2694f96f447" }
+        ]
       }
     ]
   },
@@ -1834,6 +2232,12 @@ window.MOVIE_DATA = [
         name: "Lồng Tiếng",
         episodes: [
           { id: "vung-dat-linh-hon-lt-full", title: "Full", videoUrl: "https://embed17.streamc.xyz/embed.php?hash=2b759c82279d4b5e28c15aef8c46521d" }
+        ]
+      },
+      {
+        name: "Vietsub",
+        episodes: [
+          { id: "vung-dat-linh-hon-vs-full", title: "Full", videoUrl: "https://embed12.streamc.xyz/embed.php?hash=e4af47d3d69529d1f96dfbe6c707789f" }
         ]
       }
     ]
@@ -1853,6 +2257,12 @@ window.MOVIE_DATA = [
         episodes: [
           { id: "hang-xom-cua-toi-la-totoro-lt-full", title: "Full", videoUrl: "https://embed14.streamc.xyz/embed.php?hash=864da2249c041ef437955dda1546ae26" }
         ]
+      },
+      {
+        name: "Vietsub",
+        episodes: [
+          { id: "hang-xom-cua-toi-la-totoro-vs-full", title: "Full", videoUrl: "https://embed15.streamc.xyz/embed.php?hash=d7ba8a293b0b19644ee1ab7a8ac67454" }
+        ]
       }
     ]
   },
@@ -1870,6 +2280,12 @@ window.MOVIE_DATA = [
         name: "Lồng Tiếng",
         episodes: [
           { id: "song-dai-duong-lt-full", title: "Full", videoUrl: "https://embed14.streamc.xyz/embed.php?hash=e32b761798f1039c46a847db9a343d23" }
+        ]
+      },
+      {
+        name: "Vietsub",
+        episodes: [
+          { id: "song-dai-duong-vs-full", title: "Full", videoUrl: "https://embed12.streamc.xyz/embed.php?hash=e256e1ca853e0cf8776c069fca876e1c" }
         ]
       }
     ]
@@ -1889,6 +2305,12 @@ window.MOVIE_DATA = [
         episodes: [
           { id: "the-gioi-bi-mat-cua-arrietty-lt-full", title: "Full", videoUrl: "https://embed14.streamc.xyz/embed.php?hash=2446280c6757e011575687e010f38487" }
         ]
+      },
+      {
+        name: "Vietsub",
+        episodes: [
+          { id: "the-gioi-bi-mat-cua-arrietty-vs-full", title: "Full", videoUrl: "https://embed15.streamc.xyz/embed.php?hash=191e1eeef27f12000fddc93d57583a9d" }
+        ]
       }
     ]
   },
@@ -1906,6 +2328,12 @@ window.MOVIE_DATA = [
         name: "Lồng Tiếng",
         episodes: [
           { id: "loai-meo-tra-on-lt-full", title: "Full", videoUrl: "https://embed14.streamc.xyz/embed.php?hash=020d9ae63bf585eef5fac9c596f50f42" }
+        ]
+      },
+      {
+        name: "Vietsub",
+        episodes: [
+          { id: "loai-meo-tra-on-vs-full", title: "Full", videoUrl: "https://embed13.streamc.xyz/embed.php?hash=b6330c9dbb2a5cfb11e83e998a2e7dbf" }
         ]
       }
     ]
@@ -1925,6 +2353,12 @@ window.MOVIE_DATA = [
         episodes: [
           { id: "loi-thi-tham-cua-trai-tim-lt-full", title: "Full", videoUrl: "https://embed14.streamc.xyz/embed.php?hash=d1f64f6d09c52e3173de404da54103bf" }
         ]
+      },
+      {
+        name: "Vietsub",
+        episodes: [
+          { id: "loi-thi-tham-cua-trai-tim-vs-full", title: "Full", videoUrl: "https://embed12.streamc.xyz/embed.php?hash=159da7b3838872aec76fe20e24148967" }
+        ]
       }
     ]
   },
@@ -1942,6 +2376,12 @@ window.MOVIE_DATA = [
         name: "Lồng Tiếng",
         episodes: [
           { id: "marnie-trong-ky-uc-lt-full", title: "Full", videoUrl: "https://embed14.streamc.xyz/embed.php?hash=5303c06c96d3a06dbce005879021640f" }
+        ]
+      },
+      {
+        name: "Vietsub",
+        episodes: [
+          { id: "marnie-trong-ky-uc-vs-full", title: "Full", videoUrl: "https://embed12.streamc.xyz/embed.php?hash=da876167a30f54278395d894b11b80e9" }
         ]
       }
     ]
@@ -1961,6 +2401,12 @@ window.MOVIE_DATA = [
         episodes: [
           { id: "huyen-thoai-dat-lien-va-dai-duong-lt-full", title: "Full", videoUrl: "https://embed14.streamc.xyz/embed.php?hash=6c46b10062ed52327bcde35a463827c7" }
         ]
+      },
+      {
+        name: "Vietsub",
+        episodes: [
+          { id: "huyen-thoai-dat-lien-va-dai-duong-vs-full", title: "Full", videoUrl: "https://embed13.streamc.xyz/embed.php?hash=0ef5779640814da7137d53fdf526399c" }
+        ]
       }
     ]
   },
@@ -1978,6 +2424,12 @@ window.MOVIE_DATA = [
         name: "Lồng Tiếng",
         episodes: [
           { id: "lau-dai-di-dong-cua-howl-lt-full", title: "Full", videoUrl: "https://embed14.streamc.xyz/embed.php?hash=4c6515b6c3fbb1ddb17170807501dbc7" }
+        ]
+      },
+      {
+        name: "Vietsub",
+        episodes: [
+          { id: "lau-dai-di-dong-cua-howl-vs-full", title: "Full", videoUrl: "https://embed13.streamc.xyz/embed.php?hash=b6bd17a0e4c3fc30931c6f9bc4d2e64e" }
         ]
       }
     ]
@@ -1997,6 +2449,12 @@ window.MOVIE_DATA = [
         episodes: [
           { id: "co-be-nguoi-ca-ponyo-lt-full", title: "Full", videoUrl: "https://embed14.streamc.xyz/embed.php?hash=8cad62090788131526c7ea5d081874a3" }
         ]
+      },
+      {
+        name: "Vietsub",
+        episodes: [
+          { id: "co-be-nguoi-ca-ponyo-vs-full", title: "Full", videoUrl: "https://embed13.streamc.xyz/embed.php?hash=566b6d094d24d8721a4795360eadd2bf" }
+        ]
       }
     ]
   },
@@ -2014,6 +2472,12 @@ window.MOVIE_DATA = [
         name: "Lồng Tiếng",
         episodes: [
           { id: "dich-vu-giao-hang-kiki-lt-full", title: "Full", videoUrl: "https://embed14.streamc.xyz/embed.php?hash=8f7527530388ba7eb590374616fd0c45" }
+        ]
+      },
+      {
+        name: "Vietsub",
+        episodes: [
+          { id: "dich-vu-giao-hang-kiki-vs-full", title: "Full", videoUrl: "https://embed15.streamc.xyz/embed.php?hash=93461f53e62e6f19795fc30540cd5f34" }
         ]
       }
     ]
@@ -2033,6 +2497,12 @@ window.MOVIE_DATA = [
         episodes: [
           { id: "chi-con-ngay-hom-qua-lt-full", title: "Full", videoUrl: "https://embed14.streamc.xyz/embed.php?hash=54928c157c39cb16912aa78f48ebcaf2" }
         ]
+      },
+      {
+        name: "Vietsub",
+        episodes: [
+          { id: "chi-con-ngay-hom-qua-vs-full", title: "Full", videoUrl: "https://embed13.streamc.xyz/embed.php?hash=a978c4d009b5d4aa52905a1a46bbd26f" }
+        ]
       }
     ]
   },
@@ -2050,6 +2520,12 @@ window.MOVIE_DATA = [
         name: "Lồng Tiếng",
         episodes: [
           { id: "nausicaa-cong-chua-cua-thung-lung-gio-lt-full", title: "Full", videoUrl: "https://embed15.streamc.xyz/embed.php?hash=911fe944d75adf62c69b3fb2d7e24dfe" }
+        ]
+      },
+      {
+        name: "Vietsub",
+        episodes: [
+          { id: "nausicaa-cong-chua-cua-thung-lung-gio-vs-full", title: "Full", videoUrl: "https://embed15.streamc.xyz/embed.php?hash=def4b20e182fbba71603e4dd10c3a33b" }
         ]
       }
     ]
@@ -2069,6 +2545,12 @@ window.MOVIE_DATA = [
         episodes: [
           { id: "cong-chua-mononoke-lt-full", title: "Full", videoUrl: "https://embed17.streamc.xyz/embed.php?hash=8be8be886be72d2aa98a55a443a7eb02" }
         ]
+      },
+      {
+        name: "Vietsub",
+        episodes: [
+          { id: "cong-chua-mononoke-vs-full", title: "Full", videoUrl: "https://embed12.streamc.xyz/embed.php?hash=a1521f8a641166bdcf1682a0d85e46e2" }
+        ]
       }
     ]
   },
@@ -2087,6 +2569,12 @@ window.MOVIE_DATA = [
         episodes: [
           { id: "ngon-doi-hoa-hong-anh-lt-full", title: "Full", videoUrl: "https://embed14.streamc.xyz/embed.php?hash=2453c3041120ed58eae91a86b3997f2a" }
         ]
+      },
+      {
+        name: "Vietsub",
+        episodes: [
+          { id: "ngon-doi-hoa-hong-anh-vs-full", title: "Full", videoUrl: "https://embed12.streamc.xyz/embed.php?hash=de1ce79e43a683cf13a512a9a6717d62" }
+        ]
       }
     ]
   },
@@ -2104,6 +2592,12 @@ window.MOVIE_DATA = [
         name: "Lồng Tiếng",
         episodes: [
           { id: "laputa-lau-dai-tren-khong-lt-full", title: "Full", videoUrl: "https://embed8.streamc.xyz/embed.php?hash=c719d3a28f309c058eb64e06ceb07a99" }
+        ]
+      },
+      {
+        name: "Vietsub",
+        episodes: [
+          { id: "laputa-lau-dai-tren-khong-vs-full", title: "Full", videoUrl: "https://embed10.streamc.xyz/embed.php?hash=b26a3a8476745b19991a1fc7e00b4b87" }
         ]
       }
     ]
@@ -2175,6 +2669,12 @@ window.MOVIE_DATA = [
         episodes: [
           { id: "gia-dinh-diep-vien-ma-trang-lt-full", title: "Full", videoUrl: "https://embed3.streamc.xyz/embed.php?hash=07b850e7db2854e78c90669263aab575" }
         ]
+      },
+      {
+        name: "Movie: Mã Trắng (2023) • Vietsub",
+        episodes: [
+          { id: "gia-dinh-diep-vien-ma-trang-vs-full", title: "Full", videoUrl: "https://embed3.streamc.xyz/embed.php?hash=652a0486993fea4a354139fa73515260" }
+        ]
       }
     ]
   },
@@ -2207,7 +2707,7 @@ window.MOVIE_DATA = [
     isNew: true,
     seasons: [
       {
-        name: "Movie",
+        name: "Movie • Lồng Tiếng",
         episodes: [
           { id: "doraemon-movie-1", title: "Movie 1: Chú khủng long của Nobita", videoUrl: "https://embed12.streamc.xyz/embed.php?hash=53a3af3e942ca4f8110d30a2a70efa70" },
           { id: "doraemon-movie-2", title: "Movie 2: Nobita và lịch sử khai phá vũ trụ", videoUrl: "https://embed12.streamc.xyz/embed.php?hash=e51f9463da5055be919c36fec9c2f1e1" },
@@ -2256,6 +2756,27 @@ window.MOVIE_DATA = [
           { id: "doraemon-movie-45", title: "Movie 45: Phiên bản mới • Nobita và lâu đài dưới đáy biển (COMING SOON)", videoUrl: "https://drive.google.com/file/d/1R3kQb_Wx9IgddtzdnMcIeU9fZKl2xjgu/preview" },
           { id: "doraemon-movie-standbyme", title: "Stand By Me", videoUrl: "https://embed13.streamc.xyz/embed.php?hash=36d7a950ee97733aece75eba3fe622aa" },
           { id: "doraemon-movie-standbyme2", title: "Stand By Me 2", videoUrl: "https://embed15.streamc.xyz/embed.php?hash=774e1b0a3ce271d00213853dbbad1c88" }
+        ]
+      },
+      {
+        name: "Movie • Vietsub",
+        episodes: [
+          { id: "doraemon-movie-24-vs", title: "Movie 24: Nobita và những pháp sư Gió bí ẩn", videoUrl: "https://embed14.streamc.xyz/embed.php?hash=3d99dcde2b1274189e66edade8eae375" },
+          { id: "doraemon-movie-26-vs", title: "Movie 26: Chú khủng long của Nobita 2006 (Remake)", videoUrl: "https://embed14.streamc.xyz/embed.php?hash=e70293f9fb06abb09fc8c07587bd8a6a" },
+          { id: "doraemon-movie-27-vs", title: "Movie 27: Tân • Nobita và chuyến phiêu lưu vào xứ quỷ - 7 nhà phép thuật (Remake)", videoUrl: "https://embed17.streamc.xyz/embed.php?hash=19704640a902be19c0ea905b58cdc642" },
+          { id: "doraemon-movie-28-vs", title: "Movie 28: Nobita và người khổng lồ xanh", videoUrl: "https://embed14.streamc.xyz/embed.php?hash=cd2b88cad50f0d466044003b477e01a5" },
+          { id: "doraemon-movie-29-vs", title: "Movie 29: Tân • Nobita và lịch sử khai phá vũ trụ (Remake)", videoUrl: "https://embed18.streamc.xyz/embed.php?hash=ee2a84666511c7791ad7190379871904" },
+          { id: "doraemon-movie-30-vs", title: "Movie 30: Nobita và cuộc đại thủy chiến ở xứ sở người cá", videoUrl: "https://embed14.streamc.xyz/embed.php?hash=47dd9620443d1c5746e07e5253839c5a" },
+          { id: "doraemon-movie-34-vs", title: "Movie 34: Tân • Nobita thám hiểm vùng đất mới - Peko và 5 nhà thám hiểm (Remake)", videoUrl: "https://embed15.streamc.xyz/embed.php?hash=0d35855b5258d48977777f68e32c7e91" },
+          { id: "doraemon-movie-36-vs", title: "Movie 36: Tân • Nobita và nước Nhật thời nguyên thủy (Remake)", videoUrl: "https://embed11.streamc.xyz/embed.php?hash=9bfded6d6590c089e27aee1d26c59429" },
+          { id: "doraemon-movie-37-vs", title: "Movie 37: Nobita và chuyến thám hiểm Nam Cực Kachi Kochi", videoUrl: "https://embed15.streamc.xyz/embed.php?hash=a165745934aeffbaa51166f4dac6e255" },
+          { id: "doraemon-movie-38-vs", title: "Movie 38: Nobita và đảo giấu vàng", videoUrl: "https://embed12.streamc.xyz/embed.php?hash=cef6997179b47276c7b3ba3070c8f822" },
+          { id: "doraemon-movie-41-vs", title: "Movie 41: Nobita và cuộc chiến vũ trụ tí hon 2021 (Remake)", videoUrl: "https://embed17.streamc.xyz/embed.php?hash=b589394010b4d31fdaad51a8e7ee1ef5" },
+          { id: "doraemon-movie-42-vs", title: "Movie 42: Nobita và vùng đất lý tưởng trên bầu trời", videoUrl: "https://embed14.streamc.xyz/embed.php?hash=91b4ba5254e95bd73de8c4e61a5f6a6a" },
+          { id: "doraemon-movie-43-vs", title: "Movie 43: Nobita và bản giao hưởng Địa Cầu", videoUrl: "https://embed11.streamc.xyz/embed.php?hash=d59ff97f6251879beaaf43c1b6246d4c" },
+          { id: "doraemon-movie-44-vs", title: "Movie 44: Nobita và cuộc phiêu lưu vào thế giới trong tranh", videoUrl: "https://embed14.streamc.xyz/embed.php?hash=91db3ebcccd4c1811ddb765092b45398" },
+          { id: "doraemon-movie-standbyme-vs", title: "Stand By Me", videoUrl: "https://embed15.streamc.xyz/embed.php?hash=902e8f9810b1b0bbb6b043621851c9a1" },
+          { id: "doraemon-movie-standbyme2-vs", title: "Stand By Me 2", videoUrl: "https://embed11.streamc.xyz/embed.php?hash=b6d2f20182e9efea0b95dae69bb5aba0" }
         ]
       }
     ]
