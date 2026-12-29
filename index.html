@@ -27,9 +27,8 @@
   </div>
   <noscript><p style="padding:24px;color:#fff;text-align:center">Vui lòng bật JavaScript &amp; WebAssembly để chạy V Hub Cinema.</p></noscript>
   <script type="application/ld+json" id="structuredData"></script>
-  <script src="movies.js?v=rust1"></script>
   <script type="module">
-    import init from "./pkg/vhub_wasm.js?v=rust1";
+    import init from "./pkg/vhub_wasm.js?v=rust2";
     init().catch((err) => {
       console.error("Không thể khởi tạo V Hub WASM:", err);
       const app = document.getElementById("app");

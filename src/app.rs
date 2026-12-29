@@ -10,7 +10,7 @@ use crate::dom::{
     by_id, create_hls_instance, current_year, details_el, document,
     escape_selector_attr, exit_fullscreen, focus_el, focus_id, form_el, hls_call_0, hls_call_1,
     hls_is_supported, html_el, iframe_el, img_el, input_el, is_hidden, is_visible,
-    load_movie_data_json, lock_landscape_orientation, now_ms, request_fullscreen,
+    lock_landscape_orientation, now_ms, request_fullscreen,
     scroll_into_view, scroll_window_top, select_el, set_attr, set_disabled, set_hidden, set_html,
     set_text, textarea_el, try_native_share, unlock_screen_orientation,
     unregister_legacy_service_workers, video_el, window, write_clipboard,
@@ -93,8 +93,7 @@ pub struct App(Rc<RefCell<AppState>>);
 
 impl App {
     pub fn boot() -> Self {
-        let raw_base = load_movie_data_json();
-        let base_movies = normalize_movies_from_value(&raw_base, "base");
+        let base_movies = crate::movies_data::load_base_movies();
         let imported_raw: Vec<Value> = load_json(KEY_IMPORTED).unwrap_or_default();
         let imported_movies =
             normalize_movies_from_value(&Value::Array(imported_raw.clone()), "imported");

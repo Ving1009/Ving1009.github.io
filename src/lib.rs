@@ -1,6 +1,7 @@
 pub mod ai;
 pub mod catalog;
 pub mod models;
+pub mod movies_data;
 pub mod text;
 
 #[cfg(target_arch = "wasm32")]
@@ -276,5 +277,52 @@ mod tests {
         assert_eq!(info.base_title, "");
         assert_eq!(info.language, "Lồng Tiếng");
         assert_eq!(info.title, "Bản Lồng Tiếng");
+    }
+
+    #[test]
+    fn real_catalog_integrity_and_search() {
+        use std::collections::HashSet;
+        let movies = crate::movies_data::load_base_movies();
+        assert_eq!(movies.len(), 62);
+
+        let mut seen_ids = HashSet::new();
+        let mut total_eps = 0usize;
+        for m in &movies {
+            assert!(seen_ids.insert(m.id.as_str()), "Duplicate id: {}", m.id);
+            assert!(is_valid_url(&m.thumbnail), "Invalid poster for {}", m.id);
+            assert!(!m.seasons.is_empty(), "No seasons for {}", m.id);
+            for s in &m.seasons {
+                assert!(!s.episodes.is_empty(), "Empty season in {}", m.id);
+                for ep in &s.episodes {
+                    assert!(is_valid_url(&ep.video_url), "Invalid episode URL in {}: {}", m.id, ep.video_url);
+                    total_eps += 1;
+                }
+            }
+        }
+        assert_eq!(total_eps, 6553);
+
+        let vn = movies.iter().filter(|m| m.country == "Việt Nam").count();
+        let jp = movies.iter().filter(|m| m.country == "Nhật Bản").count();
+        let us = movies.iter().filter(|m| m.country == "Mỹ").count();
+        assert_eq!((vn, jp, us), (9, 46, 7));
+
+        let anim = movies.iter().filter(|m| m.category.iter().any(|c| c == "Hoạt hình")).count();
+        assert_eq!(anim, 52);
+
+        let singles = movies.iter().filter(|m| is_single_film(m)).count();
+        assert_eq!(singles, 38);
+
+        let ratings = HashMap::new();
+        let (none, _) = local_smart_search("xyzkhongtontai999", &movies, &ratings, &[], &[]);
+        assert!(none.is_empty());
+
+        let (broly, _) = local_smart_search("Broly", &movies, &ratings, &[], &[]);
+        assert_eq!(broly, vec!["dragon-ball".to_string()]);
+
+        let (vht, _) = local_smart_search("vo han thanh", &movies, &ratings, &[], &[]);
+        assert_eq!(vht.first().map(String::as_str), Some("thanh-guom-diet-quy"));
+
+        let (totoro, _) = local_smart_search("totoro", &movies, &ratings, &[], &[]);
+        assert_eq!(totoro, vec!["hang-xom-cua-toi-la-totoro".to_string()]);
     }
 }

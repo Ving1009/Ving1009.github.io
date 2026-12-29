@@ -316,23 +316,6 @@ pub fn try_native_share(title: &str, text: &str, url: &str) -> Option<Promise> {
         .ok()
 }
 
-pub fn load_movie_data_json() -> serde_json::Value {
-    let win = window();
-    let Ok(val) = Reflect::get(&win, &JsValue::from_str("MOVIE_DATA")) else {
-        return serde_json::Value::Array(Vec::new());
-    };
-    if val.is_null() || val.is_undefined() {
-        return serde_json::Value::Array(Vec::new());
-    }
-    let Ok(json_str) = js_sys::JSON::stringify(&val) else {
-        return serde_json::Value::Array(Vec::new());
-    };
-    let Some(s) = json_str.as_string() else {
-        return serde_json::Value::Array(Vec::new());
-    };
-    serde_json::from_str(&s).unwrap_or_else(|_| serde_json::Value::Array(Vec::new()))
-}
-
 pub fn hls_is_supported() -> bool {
     let win = window();
     let Ok(hls) = Reflect::get(&win, &JsValue::from_str("Hls")) else {
