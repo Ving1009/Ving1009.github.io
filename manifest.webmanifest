@@ -1,13 +1,13 @@
 {
-  "name": "V Hub Cinema - Rạp phim tại nhà",
+  "name": "V Hub Cinema — Rạp phim tại nhà",
   "short_name": "V Hub",
-  "description": "Web xem phim tối ưu TV với AI gợi ý, lịch sử xem, yêu thích và import phim.",
+  "description": "Web xem phim tốc độ cao viết bằng Rust WebAssembly, tối ưu Smart TV, laptop và điện thoại với lịch sử xem, yêu thích và chọn từng phần.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#091522",
-  "theme_color": "#091522",
+  "background_color": "#07080D",
+  "theme_color": "#07080D",
   "icons": [
     {
       "src": "icon-192.svg",

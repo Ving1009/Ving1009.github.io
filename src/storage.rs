@@ -8,7 +8,6 @@ pub const KEY_SETTINGS: &str = "vhub_settings_v2";
 pub const KEY_IMPORTED: &str = "vhub_imported_movies_v2";
 pub const KEY_RATINGS: &str = "vhub_ratings_v2";
 pub const KEY_COMMENTS: &str = "vhub_comments_v2";
-pub const KEY_GROQ_API: &str = "vhub_groq_api_key";
 
 pub const LEGACY_PROGRESS: &str = "tv_movie_hub_progress";
 pub const LEGACY_FAVORITES: &str = "tv_movie_hub_favorites";
@@ -41,21 +40,4 @@ pub fn save_json<T: Serialize>(key: &str, value: &T) -> bool {
         return false;
     };
     storage.set_item(key, &serialized).is_ok()
-}
-
-pub fn get_string(key: &str) -> String {
-    local_storage()
-        .and_then(|s| s.get_item(key).ok().flatten())
-        .unwrap_or_default()
-}
-
-pub fn set_string(key: &str, value: &str) {
-    if let Some(storage) = local_storage() {
-        let trimmed = value.trim();
-        if trimmed.is_empty() {
-            let _ = storage.remove_item(key);
-        } else {
-            let _ = storage.set_item(key, trimmed);
-        }
-    }
 }

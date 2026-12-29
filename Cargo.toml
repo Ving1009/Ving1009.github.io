@@ -1,8 +1,8 @@
 [package]
 name = "vhub-wasm"
-version = "1.0.0"
+version = "2.0.0"
 edition = "2021"
-description = "V Hub Cinema — 100% Rust WebAssembly streaming cinema web application"
+description = "V Hub Cinema — 100% Rust WebAssembly cinema web application"
 
 [lib]
 name = "vhub_wasm"
@@ -19,8 +19,6 @@ unicode-normalization = "0.1"
 [dependencies.web-sys]
 version = "0.3"
 features = [
-  "AbortController",
-  "AbortSignal",
   "Clipboard",
   "CssStyleDeclaration",
   "Document",
@@ -32,7 +30,6 @@ features = [
   "EventTarget",
   "FocusOptions",
   "FormData",
-  "Headers",
   "History",
   "HtmlButtonElement",
   "HtmlDetailsElement",
@@ -53,10 +50,6 @@ features = [
   "Navigator",
   "Node",
   "NodeList",
-  "Request",
-  "RequestInit",
-  "RequestMode",
-  "Response",
   "Screen",
   "ScreenOrientation",
   "ScrollBehavior",

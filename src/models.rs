@@ -130,7 +130,7 @@ pub struct Settings {
 }
 
 fn default_theme() -> String {
-    "netflix".to_string()
+    "cinema".to_string()
 }
 
 impl Default for Settings {
@@ -167,13 +167,6 @@ pub struct RelativeEpisode {
 }
 
 #[derive(Debug, Clone)]
-pub struct SmartSearchResult {
-    pub query: String,
-    pub movie_ids: Vec<String>,
-    pub note: String,
-}
-
-#[derive(Debug, Clone)]
 pub struct FilterState {
     pub query: String,
     pub genre: String,
@@ -182,6 +175,19 @@ pub struct FilterState {
     pub status: String,
     pub episode_mode: String,
     pub sort: String,
+}
+
+impl FilterState {
+    pub fn active_filter_count(&self) -> usize {
+        let mut count = 0;
+        if self.genre != "all" { count += 1; }
+        if self.year != "all" { count += 1; }
+        if self.country != "all" { count += 1; }
+        if self.status != "all" { count += 1; }
+        if self.episode_mode != "all" { count += 1; }
+        if self.sort != "smart" { count += 1; }
+        count
+    }
 }
 
 impl Default for FilterState {
@@ -206,14 +212,14 @@ pub struct NavItem {
 }
 
 pub const NAV_ITEMS: &[NavItem] = &[
-    NavItem { id: "all", label: "Tất cả", eyebrow: "Library" },
-    NavItem { id: "new", label: "Mới cập nhật", eyebrow: "Fresh drops" },
-    NavItem { id: "trending", label: "Top Trending", eyebrow: "Hot right now" },
-    NavItem { id: "movie", label: "Phim lẻ", eyebrow: "Feature films" },
-    NavItem { id: "series", label: "Phim bộ", eyebrow: "Series" },
-    NavItem { id: "animation", label: "Hoạt hình", eyebrow: "Animation" },
-    NavItem { id: "favorites", label: "Yêu thích", eyebrow: "Your picks" },
-    NavItem { id: "continue", label: "Đang xem", eyebrow: "Resume" },
+    NavItem { id: "all", label: "Tất cả", eyebrow: "Thư viện" },
+    NavItem { id: "new", label: "Mới nhất", eyebrow: "Mới cập nhật" },
+    NavItem { id: "trending", label: "Nổi bật", eyebrow: "Xem nhiều" },
+    NavItem { id: "movie", label: "Phim lẻ", eyebrow: "Điện ảnh" },
+    NavItem { id: "series", label: "Phim bộ", eyebrow: "Nhiều tập" },
+    NavItem { id: "animation", label: "Hoạt hình", eyebrow: "Anime & Hoạt hình" },
+    NavItem { id: "favorites", label: "Yêu thích", eyebrow: "Đã lưu" },
+    NavItem { id: "continue", label: "Đang xem", eyebrow: "Tiếp tục" },
 ];
 
 pub const EPISODE_PAGE_SIZE: usize = 48;

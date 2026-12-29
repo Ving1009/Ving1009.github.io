@@ -1,7 +1,7 @@
-pub mod ai;
 pub mod catalog;
 pub mod models;
 pub mod movies_data;
+pub mod search;
 pub mod text;
 
 #[cfg(target_arch = "wasm32")]
@@ -9,7 +9,7 @@ mod app;
 #[cfg(target_arch = "wasm32")]
 mod dom;
 #[cfg(target_arch = "wasm32")]
-mod groq;
+mod icons;
 #[cfg(target_arch = "wasm32")]
 mod remote;
 #[cfg(target_arch = "wasm32")]
@@ -33,7 +33,6 @@ pub fn start() {
 
     let doc = dom::document();
 
-    // Inject unified Rust-owned stylesheet once.
     if doc.get_element_by_id("vhubStyles").is_none() {
         if let Ok(style_el) = doc.create_element("style") {
             style_el.set_id("vhubStyles");
@@ -44,12 +43,10 @@ pub fn start() {
         }
     }
 
-    // Mount full application markup from Rust template into #app.
     if let Some(root) = doc.get_element_by_id("app") {
-        root.set_inner_html(template::APP_TEMPLATE);
+        root.set_inner_html(&template::build_app_template());
     }
 
-    // Boot Rust application controller.
     let _app = app::App::boot();
     let _ = js_sys::Reflect::set(
         &dom::window(),
@@ -60,18 +57,18 @@ pub fn start() {
 
 #[cfg(test)]
 mod tests {
-    use crate::ai::local_smart_search;
     use crate::catalog::{
         format_episode_summary, get_filtered_movies, get_logical_episode_count,
         get_relative_episode, is_single_film, normalize_movies_from_value, validate_movie_batch,
     };
     use crate::models::{Episode, FilterState, Movie, RelativeEpisode, Season};
+    use crate::search::search_movies;
     use crate::text::{
         escape_css_url, get_season_presentation, is_valid_url, normalize_source_url,
         normalize_text, parse_episodes_text, sanitize_media_url, slugify,
     };
     use serde_json::json;
-    use std::collections::HashMap;
+    use std::collections::{HashMap, HashSet};
 
     fn make_movie(id: &str, title: &str, seasons: Vec<(&str, usize)>) -> Movie {
         Movie {
@@ -127,7 +124,6 @@ mod tests {
         assert!(is_single_film(&film));
         assert_eq!(get_logical_episode_count(&film), 1);
         assert_eq!(format_episode_summary(&film), "Phim lẻ · 2 bản");
-        // End of Lồng Tiếng must NOT jump into Vietsub!
         assert_eq!(get_relative_episode(&film, 0, 0, 1), None);
     }
 
@@ -180,7 +176,7 @@ mod tests {
     }
 
     #[test]
-    fn offline_search_rejects_garbage_and_finds_season_names() {
+    fn search_rejects_garbage_and_finds_season_names() {
         let movies = vec![
             make_movie(
                 "dragon-ball",
@@ -194,14 +190,15 @@ mod tests {
             ),
         ];
         let ratings = HashMap::new();
-        let (garbage_ids, _) = local_smart_search("xyzkhongtontai999", &movies, &ratings, &[], &[]);
-        assert!(garbage_ids.is_empty());
-
-        let (broly_ids, _) = local_smart_search("Broly", &movies, &ratings, &[], &[]);
-        assert_eq!(broly_ids, vec!["dragon-ball".to_string()]);
-
-        let (vht_ids, _) = local_smart_search("vo han thanh", &movies, &ratings, &[], &[]);
-        assert_eq!(vht_ids, vec!["thanh-guom-diet-quy".to_string()]);
+        assert!(search_movies("xyzkhongtontai999", &movies, &ratings).is_empty());
+        assert_eq!(
+            search_movies("Broly", &movies, &ratings),
+            vec!["dragon-ball".to_string()]
+        );
+        assert_eq!(
+            search_movies("vo han thanh", &movies, &ratings),
+            vec!["thanh-guom-diet-quy".to_string()]
+        );
     }
 
     #[test]
@@ -214,30 +211,12 @@ mod tests {
 
         let mut filters = FilterState::default();
         filters.episode_mode = "single".to_string();
-        let singles = get_filtered_movies(
-            &movies,
-            "all",
-            &filters,
-            None,
-            &HashMap::new(),
-            &[],
-            &[],
-            &HashMap::new(),
-        );
+        let singles = get_filtered_movies(&movies, "all", &filters, &HashMap::new(), &[], &HashMap::new());
         assert_eq!(singles.len(), 2);
 
         filters.episode_mode = "all".to_string();
         filters.country = "Việt Nam".to_string();
-        let vn_only = get_filtered_movies(
-            &movies,
-            "all",
-            &filters,
-            None,
-            &HashMap::new(),
-            &[],
-            &[],
-            &HashMap::new(),
-        );
+        let vn_only = get_filtered_movies(&movies, "all", &filters, &HashMap::new(), &[], &HashMap::new());
         assert_eq!(vn_only.len(), 1);
         assert_eq!(vn_only[0].id, "mai");
     }
@@ -281,7 +260,6 @@ mod tests {
 
     #[test]
     fn real_catalog_integrity_and_search() {
-        use std::collections::HashSet;
         let movies = crate::movies_data::load_base_movies();
         assert_eq!(movies.len(), 62);
 
@@ -313,16 +291,16 @@ mod tests {
         assert_eq!(singles, 38);
 
         let ratings = HashMap::new();
-        let (none, _) = local_smart_search("xyzkhongtontai999", &movies, &ratings, &[], &[]);
-        assert!(none.is_empty());
-
-        let (broly, _) = local_smart_search("Broly", &movies, &ratings, &[], &[]);
-        assert_eq!(broly, vec!["dragon-ball".to_string()]);
-
-        let (vht, _) = local_smart_search("vo han thanh", &movies, &ratings, &[], &[]);
+        assert!(search_movies("xyzkhongtontai999", &movies, &ratings).is_empty());
+        assert_eq!(
+            search_movies("Broly", &movies, &ratings),
+            vec!["dragon-ball".to_string()]
+        );
+        let vht = search_movies("vo han thanh", &movies, &ratings);
         assert_eq!(vht.first().map(String::as_str), Some("thanh-guom-diet-quy"));
-
-        let (totoro, _) = local_smart_search("totoro", &movies, &ratings, &[], &[]);
-        assert_eq!(totoro, vec!["hang-xom-cua-toi-la-totoro".to_string()]);
+        assert_eq!(
+            search_movies("totoro", &movies, &ratings),
+            vec!["hang-xom-cua-toi-la-totoro".to_string()]
+        );
     }
 }

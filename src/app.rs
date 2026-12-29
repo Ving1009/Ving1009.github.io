@@ -1,24 +1,23 @@
-use crate::ai::recommend_movies;
 use crate::catalog::{
     episode_key, format_episode_summary, get_category_movies, get_continue_movies,
     get_episode_progress, get_episode_source, get_episode_status, get_filtered_movies,
     get_movie_category_text, get_relative_episode, get_saved_episode_position,
-    get_trending_movies, infer_categories, is_single_film, merge_movies, normalize_movies_from_value,
-    shared_genre_count, trending_score, validate_movie_batch,
+    get_trending_movies, infer_categories, is_single_film, merge_movies,
+    normalize_movies_from_value, shared_genre_count, trending_score, validate_movie_batch,
 };
 use crate::dom::{
-    by_id, create_hls_instance, current_year, details_el, document,
-    escape_selector_attr, exit_fullscreen, focus_el, focus_id, form_el, hls_call_0, hls_call_1,
-    hls_is_supported, html_el, iframe_el, img_el, input_el, is_hidden, is_visible,
-    lock_landscape_orientation, now_ms, request_fullscreen,
-    scroll_into_view, scroll_window_top, select_el, set_attr, set_disabled, set_hidden, set_html,
-    set_text, textarea_el, try_native_share, unlock_screen_orientation,
-    unregister_legacy_service_workers, video_el, window, write_clipboard,
+    by_id, create_hls_instance, current_year, details_el, document, escape_selector_attr,
+    exit_fullscreen, focus_el, focus_id, form_el, hls_call_0, hls_call_1, hls_is_supported,
+    html_el, iframe_el, img_el, input_el, is_hidden, is_visible, lock_landscape_orientation,
+    now_ms, request_fullscreen, scroll_into_view, scroll_window_top, select_el, set_attr,
+    set_disabled, set_hidden, set_html, set_text, textarea_el, try_native_share,
+    unlock_screen_orientation, unregister_legacy_service_workers, video_el, window,
+    write_clipboard,
 };
-use crate::groq;
+use crate::icons;
 use crate::models::{
     Comment, EpisodePosition, FilterState, HistoryEntry, Movie, MovieProgress, Settings,
-    SmartSearchResult, EPISODE_PAGE_SIZE, NAV_ITEMS,
+    EPISODE_PAGE_SIZE, NAV_ITEMS,
 };
 use crate::remote::{
     is_tv_device, is_typing_target, move_focus, normalize_remote_key, KeyGuard,
@@ -27,9 +26,10 @@ use crate::render::{
     build_structured_data_json, render_comments_html, render_continue_card_html,
     render_detail_episodes_html, render_detail_meta_html, render_episode_page_options,
     render_hero_html, render_history_html, render_movie_card_html, render_navigation_html,
-    render_player_episodes_html, render_quick_prompts_html, render_rating_html,
-    render_season_options_html, render_season_tabs_html,
+    render_player_episodes_html, render_rating_html, render_season_options_html,
+    render_season_tabs_html,
 };
+use crate::search::recommend_for_viewer;
 use crate::storage::{
     load_json, load_json_with_legacy, save_json, KEY_COMMENTS, KEY_FAVORITES, KEY_HISTORY,
     KEY_IMPORTED, KEY_PROGRESS, KEY_RATINGS, KEY_SETTINGS, LEGACY_FAVORITES, LEGACY_PROGRESS,
@@ -60,6 +60,7 @@ struct AppState {
     player_page: usize,
     player_browse_season_index: usize,
     player_list_open: bool,
+    hero_index: usize,
     base_movies: Vec<Movie>,
     imported_raw: Vec<Value>,
     movies: Vec<Movie>,
@@ -67,8 +68,6 @@ struct AppState {
     active_movie_id: Option<String>,
     active_season_index: usize,
     active_episode_index: usize,
-    active_smart_result: Option<SmartSearchResult>,
-    smart_search_busy: bool,
     hls: Option<JsValue>,
     progress_timer: Option<i32>,
     player_controls_timer: Option<i32>,
@@ -104,6 +103,7 @@ impl App {
             player_page: 0,
             player_browse_season_index: 0,
             player_list_open: false,
+            hero_index: 0,
             base_movies,
             imported_raw,
             movies,
@@ -111,8 +111,6 @@ impl App {
             active_movie_id: None,
             active_season_index: 0,
             active_episode_index: 0,
-            active_smart_result: None,
-            smart_search_busy: false,
             hls: None,
             progress_timer: None,
             player_controls_timer: None,
@@ -137,7 +135,6 @@ impl App {
         app.apply_remote_navigation_mode();
         app.bind_events();
         app.render_filter_options();
-        set_html("quickPrompts", &render_quick_prompts_html());
         app.render_all();
         app.apply_route_from_url(false);
         unregister_legacy_service_workers();
@@ -185,23 +182,37 @@ impl App {
         }
     }
 
+    fn reset_filters(&self) {
+        for (id, default_val) in [
+            ("genreFilter", "all"),
+            ("yearFilter", "all"),
+            ("countryFilter", "all"),
+            ("statusFilter", "all"),
+            ("episodeFilter", "all"),
+            ("sortFilter", "smart"),
+        ] {
+            if let Some(sel) = select_el(id) {
+                sel.set_value(default_val);
+            }
+        }
+        self.render_home();
+        self.show_toast("Đã đặt lại bộ lọc.");
+    }
+
     fn bind_events(&self) {
         // Home button
         self.on("homeButton", "click", |app, _| {
             {
                 let mut st = app.0.borrow_mut();
                 st.active_category = "all".to_string();
-                st.active_smart_result = None;
+                st.hero_index = 0;
             }
             if let Some(inp) = input_el("searchInput") {
                 inp.set_value("");
             }
             app.render_all();
             app.replace_route();
-            let target = by_id("movieGrid")
-                .and_then(|g| g.query_selector("[data-focusable]").ok().flatten())
-                .or_else(|| by_id("searchInput"));
-            focus_el(target.as_ref());
+            scroll_window_top();
         });
 
         // Nav category buttons
@@ -211,7 +222,7 @@ impl App {
             {
                 let mut st = app.0.borrow_mut();
                 st.active_category = cat.clone();
-                st.active_smart_result = None;
+                st.hero_index = 0;
             }
             app.render_all();
             app.replace_route();
@@ -256,7 +267,7 @@ impl App {
             }
         });
 
-        // App shell shelf "see all" & horizontal scroll arrows
+        // Shelf see-all & carousel arrow buttons
         self.on("appShell", "click", |app, evt| {
             if let Some(btn) = closest_from_event(&evt, "[data-show-category]") {
                 if let Some(cat) = btn.get_attribute("data-show-category") {
@@ -273,7 +284,7 @@ impl App {
                         } else {
                             1.0
                         };
-                        let dist = ((row.client_width() as f64) * 0.82).max(210.0) * dir;
+                        let dist = ((row.client_width() as f64) * 0.82).max(220.0) * dir;
                         let opts = web_sys::ScrollToOptions::new();
                         opts.set_left(dist);
                         opts.set_behavior(web_sys::ScrollBehavior::Smooth);
@@ -302,7 +313,7 @@ impl App {
             });
         }
 
-        // Hero buttons
+        // Hero buttons & featured switcher
         self.on("heroSection", "click", |app, evt| {
             if let Some(play_btn) = closest_from_event(&evt, "[data-hero-play]") {
                 if let Some(id) = play_btn.get_attribute("data-hero-play") {
@@ -312,12 +323,30 @@ impl App {
                 if let Some(id) = detail_btn.get_attribute("data-hero-detail") {
                     app.open_detail(&id, None, None, false, false, false);
                 }
+            } else if let Some(step_btn) = closest_from_event(&evt, "[data-hero-step]") {
+                let step = step_btn
+                    .get_attribute("data-hero-step")
+                    .and_then(|s| s.parse::<isize>().ok())
+                    .unwrap_or(1);
+                {
+                    let mut st = app.0.borrow_mut();
+                    let next = (st.hero_index as isize + step).rem_euclid(5) as usize;
+                    st.hero_index = next;
+                }
+                app.render_home();
+            } else if let Some(dot_btn) = closest_from_event(&evt, "[data-hero-index]") {
+                if let Some(idx) = dot_btn
+                    .get_attribute("data-hero-index")
+                    .and_then(|s| s.parse::<usize>().ok())
+                {
+                    app.0.borrow_mut().hero_index = idx;
+                    app.render_home();
+                }
             }
         });
 
-        // Rail utility buttons
+        // Header utilities
         self.on("randomButton", "click", |app, _| app.play_random_movie());
-        self.on("assistantButton", "click", |app, _| app.open_assistant());
         self.on("adminButton", "click", |app, _| app.open_admin());
         self.on("historyButton", "click", |app, _| app.open_history_panel());
         self.on("themeButton", "click", |app, _| app.toggle_theme());
@@ -330,14 +359,18 @@ impl App {
             };
             app.apply_remote_navigation_mode();
             app.show_toast(if enabled {
-                "Đã bật chọn bằng phím mũi tên."
+                "Đã bật điều hướng bằng phím mũi tên / remote TV."
             } else {
-                "Đã tắt chọn bằng phím mũi tên."
+                "Đã tắt điều hướng bằng remote."
             });
         });
 
-        // Search input (180ms debounce) & smart search form
+        // Instant Search + Clear button
         self.on("searchInput", "input", |app, _| {
+            let has_val = input_el("searchInput")
+                .map(|i| !i.value().trim().is_empty())
+                .unwrap_or(false);
+            set_hidden("searchClearButton", !has_val);
             let prev = app.0.borrow_mut().search_debounce_timer.take();
             if let Some(id) = prev {
                 window().clear_timeout_with_handle(id);
@@ -345,23 +378,33 @@ impl App {
             let app_clone = app.clone();
             let cb = Closure::once(move || {
                 app_clone.0.borrow_mut().search_debounce_timer = None;
-                app_clone.0.borrow_mut().active_smart_result = None;
                 app_clone.render_home();
             });
             if let Ok(id) = window().set_timeout_with_callback_and_timeout_and_arguments_0(
                 cb.as_ref().unchecked_ref::<Function>(),
-                180,
+                150,
             ) {
                 app.0.borrow_mut().search_debounce_timer = Some(id);
             }
             cb.forget();
         });
+        self.on("searchClearButton", "click", |app, _| {
+            if let Some(inp) = input_el("searchInput") {
+                inp.set_value("");
+            }
+            set_hidden("searchClearButton", true);
+            app.render_home();
+            focus_id("searchInput");
+        });
         self.on("searchForm", "submit", |app, evt| {
             evt.prevent_default();
-            app.run_smart_search();
+            app.render_home();
+            if let Some(shelf) = by_id("libraryShelf") {
+                scroll_into_view(&shelf, ScrollLogicalPosition::Start, true);
+            }
         });
 
-        // Filter selects
+        // Filter selects & Reset Filters
         for id in [
             "genreFilter",
             "yearFilter",
@@ -372,6 +415,7 @@ impl App {
         ] {
             self.on(id, "change", |app, _| app.render_home());
         }
+        self.on("resetFiltersButton", "click", |app, _| app.reset_filters());
 
         // Detail actions
         self.on("clearHistoryButton", "click", |app, _| app.clear_all_history());
@@ -510,7 +554,7 @@ impl App {
             app.show_toast("Không phát được nguồn video này. Hãy thử tập hoặc bản phát khác.");
         });
 
-        // Player view pointer & control buttons
+        // Player view controls
         self.on("playerView", "pointermove", |app, _| {
             app.show_player_controls(false)
         });
@@ -648,44 +692,6 @@ impl App {
             app.play_current_selection(false);
         });
 
-        // AI Assistant panel
-        self.on("closeAssistantButton", "click", |app, _| app.close_assistant());
-        if let Some(inp) = input_el("groqKeyInput") {
-            inp.set_value(&groq::get_api_key());
-        }
-        self.on("groqKeyInput", "change", |app, _| {
-            if let Some(inp) = input_el("groqKeyInput") {
-                groq::set_api_key(&inp.value());
-                app.show_toast(if groq::is_configured() {
-                    "Đã lưu Groq API key trên trình duyệt."
-                } else {
-                    "Đã tắt Groq, dùng AI offline."
-                });
-            }
-        });
-        self.on("quickPrompts", "click", |app, evt| {
-            if let Some(btn) = closest_from_event(&evt, "[data-prompt]") {
-                if let Some(prompt) = btn.get_attribute("data-prompt") {
-                    if let Some(ta) = textarea_el("chatInput") {
-                        ta.set_value(&prompt);
-                    }
-                    app.submit_chat_prompt();
-                }
-            }
-        });
-        self.on("chatForm", "submit", |app, evt| {
-            evt.prevent_default();
-            app.submit_chat_prompt();
-        });
-        self.on("chatInput", "keydown", |app, evt| {
-            if let Ok(ke) = evt.clone().dyn_into::<KeyboardEvent>() {
-                if ke.key() == "Enter" && !ke.shift_key() {
-                    evt.prevent_default();
-                    app.submit_chat_prompt();
-                }
-            }
-        });
-
         // Admin panel
         self.on("closeAdminButton", "click", |app, _| app.close_admin());
         self.on("movieForm", "submit", |app, evt| {
@@ -750,7 +756,7 @@ impl App {
             app.close_player(false);
         });
 
-        // Global keyboard, visibility, image error fallback, popstate
+        // Global keyboard, visibility, image fallback, popstate
         self.on_doc("keydown", false, |app, evt| app.handle_global_keys(evt));
         self.on_doc("keyup", false, |app, evt| app.handle_global_keys(evt));
         self.on_doc("visibilitychange", false, |app, _| {
@@ -824,11 +830,12 @@ impl App {
         {
             let mut st = self.0.borrow_mut();
             st.active_category = category.to_string();
-            st.active_smart_result = None;
+            st.hero_index = 0;
         }
         if let Some(inp) = input_el("searchInput") {
             inp.set_value("");
         }
+        set_hidden("searchClearButton", true);
         self.render_all();
         self.replace_route();
         scroll_window_top();
@@ -914,19 +921,19 @@ impl App {
     fn render_home(&self) {
         let filters = self.read_filters();
         let query = filters.query.trim().to_string();
+        let active_filter_count = filters.active_filter_count();
 
         let (
             page_title,
             grid_eyebrow,
-            grid_title,
             result_count,
-            smart_busy,
             hero_movie,
-            hero_prog,
+            hero_html,
+            show_hero,
             continue_html,
             continue_empty,
             rec_html,
-            show_collections,
+            show_discovery,
             series_html,
             series_empty,
             anim_html,
@@ -941,38 +948,40 @@ impl App {
                 .find(|item| item.id == st.active_category)
                 .unwrap_or(&NAV_ITEMS[0]);
 
-            let smart_ids = st
-                .active_smart_result
-                .as_ref()
-                .filter(|r| r.query == query)
-                .map(|r| r.movie_ids.as_slice());
-            let smart_note = st
-                .active_smart_result
-                .as_ref()
-                .filter(|r| r.query == query)
-                .map(|r| r.note.clone());
-
             let filtered = get_filtered_movies(
                 &st.movies,
                 &st.active_category,
                 &filters,
-                smart_ids,
                 &st.progress,
                 &st.favorites,
-                &st.history,
                 &st.ratings,
             );
 
             let trending = get_trending_movies(&st.movies, &st.progress, &st.favorites, &st.ratings);
-            let hero_m = filtered
-                .first()
-                .copied()
-                .or_else(|| trending.first().copied())
-                .or_else(|| st.movies.first())
-                .cloned();
-            let hero_p = hero_m.as_ref().and_then(|m| st.progress.get(&m.id).cloned());
+            let show_hero = query.is_empty();
+            let featured_pool: Vec<&Movie> = if !filtered.is_empty() {
+                filtered.iter().take(5).copied().collect()
+            } else {
+                trending.iter().take(5).copied().collect()
+            };
+            let feat_total = featured_pool.len();
+            let feat_idx = if feat_total > 0 {
+                st.hero_index % feat_total
+            } else {
+                0
+            };
+            let hero_m = featured_pool.get(feat_idx).copied().cloned();
+            let hero_html = hero_m
+                .as_ref()
+                .map(|m| {
+                    render_hero_html(m, st.progress.get(&m.id), &st.ratings, feat_idx, feat_total)
+                })
+                .unwrap_or_default();
 
-            let cont_items: Vec<&Movie> = if st.active_category == "continue" {
+            let is_clean_home =
+                st.active_category == "all" && query.is_empty() && active_filter_count == 0;
+
+            let cont_items: Vec<&Movie> = if st.active_category == "continue" || !query.is_empty() {
                 Vec::new()
             } else {
                 get_continue_movies(&st.movies, &st.progress)
@@ -985,33 +994,28 @@ impl App {
                 .map(|m| render_continue_card_html(m, st.progress.get(&m.id)))
                 .collect();
 
-            let recs = recommend_movies(
-                &st.movies,
-                &st.history,
-                &st.favorites,
-                &st.ratings,
-                current_year(),
-                12,
-            );
-            let rec_html: String = recs
+            let rec_html: String = if is_clean_home {
+                recommend_for_viewer(
+                    &st.movies,
+                    &st.history,
+                    &st.favorites,
+                    &st.ratings,
+                    current_year(),
+                    12,
+                )
                 .iter()
                 .map(|m| render_movie_card_html(m, "row", &st.progress, &st.favorites, &st.ratings))
-                .collect();
-
-            let show_cols = st.active_category == "all"
-                && query.is_empty()
-                && st.active_smart_result.is_none()
-                && filters.genre == "all"
-                && filters.year == "all"
-                && filters.country == "all"
-                && filters.status == "all"
-                && filters.episode_mode == "all";
+                .collect()
+            } else {
+                String::new()
+            };
 
             let render_col = |cat: &str| -> (String, bool) {
-                if !show_cols {
+                if !is_clean_home {
                     return (String::new(), true);
                 }
-                let list = get_category_movies(&st.movies, cat, &st.progress, &st.favorites, &st.ratings);
+                let list =
+                    get_category_movies(&st.movies, cat, &st.progress, &st.favorites, &st.ratings);
                 let html: String = list
                     .iter()
                     .take(14)
@@ -1027,7 +1031,7 @@ impl App {
             let (movie_html, movie_empty) = render_col("movie");
 
             let grid_html = if filtered.is_empty() {
-                "<div class=\"empty-state\">Không tìm thấy phim phù hợp. Thử bỏ bớt bộ lọc hoặc hỏi AI Assistant bằng mô tả tự nhiên.</div>".to_string()
+                "<div class=\"empty-state\">Không tìm thấy phim phù hợp. Thử đổi từ khóa hoặc bấm Đặt lại lọc.</div>".to_string()
             } else {
                 filtered
                     .iter()
@@ -1042,25 +1046,23 @@ impl App {
             } else {
                 nav_item.label.to_string()
             };
-            let grid_eyebrow = smart_note.unwrap_or_else(|| nav_item.eyebrow.to_string());
-            let grid_title = if !query.is_empty() {
-                "Tìm kiếm thông minh".to_string()
+            let grid_eyebrow = if !query.is_empty() {
+                "TÌM KIẾM".to_string()
             } else {
-                nav_item.label.to_string()
+                nav_item.eyebrow.to_uppercase()
             };
 
             (
                 page_title,
                 grid_eyebrow,
-                grid_title,
                 format!("{} phim", filtered.len()),
-                st.smart_search_busy,
                 hero_m,
-                hero_p,
+                hero_html,
+                show_hero,
                 continue_html,
                 cont_items.is_empty(),
                 rec_html,
-                show_cols,
+                is_clean_home,
                 series_html,
                 series_empty,
                 anim_html,
@@ -1071,46 +1073,57 @@ impl App {
             )
         };
 
+        set_hidden("searchClearButton", query.is_empty());
         set_text("pageTitle", &page_title);
         set_text("gridEyebrow", &grid_eyebrow);
-        set_text("gridTitle", &grid_title);
         set_text("resultCount", &result_count);
-        set_disabled("smartSearchButton", smart_busy);
-        set_text(
-            "smartSearchButton",
-            if smart_busy { "Đang tìm..." } else { "Tìm AI" },
-        );
 
-        if let Some(hero) = hero_movie {
-            let hero_img = if !hero.banner.is_empty() {
-                &hero.banner
+        set_hidden("resetFiltersButton", active_filter_count == 0);
+        set_hidden("activeFilterBadge", active_filter_count == 0);
+        if active_filter_count > 0 {
+            set_text("activeFilterBadge", &active_filter_count.to_string());
+        }
+
+        if show_hero {
+            if let Some(hero) = hero_movie {
+                set_hidden("heroSection", false);
+                let hero_img = if !hero.banner.is_empty() {
+                    &hero.banner
+                } else {
+                    &hero.thumbnail
+                };
+                if let Some(el) = html_el("heroSection") {
+                    let _ = el.style().set_property(
+                        "--hero-image",
+                        &format!("url('{}')", escape_css_url(hero_img)),
+                    );
+                }
+                set_html("heroSection", &hero_html);
             } else {
-                &hero.thumbnail
-            };
-            if let Some(el) = html_el("heroSection") {
-                let _ = el
-                    .style()
-                    .set_property("--hero-image", &format!("url('{}')", escape_css_url(hero_img)));
+                set_hidden("heroSection", true);
             }
-            set_html("heroSection", &render_hero_html(&hero, hero_prog.as_ref()));
         } else {
-            set_html("heroSection", "");
+            set_hidden("heroSection", true);
         }
 
         set_hidden("continueShelf", continue_empty);
         set_html("continueRow", &continue_html);
-        set_html("recommendedRow", &rec_html);
 
-        set_hidden("seriesShelf", !show_collections || series_empty);
-        if show_collections {
+        set_hidden("recommendedShelf", !show_discovery);
+        if show_discovery {
+            set_html("recommendedRow", &rec_html);
+        }
+
+        set_hidden("seriesShelf", !show_discovery || series_empty);
+        if show_discovery {
             set_html("seriesRow", &series_html);
         }
-        set_hidden("animationShelf", !show_collections || anim_empty);
-        if show_collections {
+        set_hidden("animationShelf", !show_discovery || anim_empty);
+        if show_discovery {
             set_html("animationRow", &anim_html);
         }
-        set_hidden("movieShelf", !show_collections || movie_empty);
-        if show_collections {
+        set_hidden("movieShelf", !show_discovery || movie_empty);
+        if show_discovery {
             set_html("movieRow", &movie_html);
         }
 
@@ -1136,10 +1149,16 @@ impl App {
             if let Ok(controls) = doc.create_element("div") {
                 controls.set_class_name("shelf-arrows");
                 controls.set_inner_html(&format!(
-                    "<button type=\"button\" data-row-scroll=\"{row_id}\" data-scroll-direction=\"prev\" aria-label=\"Cuộn phim sang trái\" data-focusable>‹</button>\
-                    <button type=\"button\" data-row-scroll=\"{row_id}\" data-scroll-direction=\"next\" aria-label=\"Cuộn phim sang phải\" data-focusable>›</button>"
+                    "<button type=\"button\" data-row-scroll=\"{row_id}\" data-scroll-direction=\"prev\" aria-label=\"Cuộn sang trái\" data-focusable>{prev}</button>\
+                    <button type=\"button\" data-row-scroll=\"{row_id}\" data-scroll-direction=\"next\" aria-label=\"Cuộn sang phải\" data-focusable>{next}</button>",
+                    prev = icons::CHEVRON_LEFT,
+                    next = icons::CHEVRON_RIGHT,
                 ));
-                let _ = header.append_child(&controls);
+                if let Ok(Some(actions)) = header.query_selector(".section-actions") {
+                    let _ = actions.append_child(&controls);
+                } else {
+                    let _ = header.append_child(&controls);
+                }
             }
         }
     }
@@ -1205,9 +1224,10 @@ impl App {
             &movie.thumbnail
         };
         if let Some(bg) = html_el("detailBackdrop") {
-            let _ = bg
-                .style()
-                .set_property("background-image", &format!("url('{}')", escape_css_url(bg_img)));
+            let _ = bg.style().set_property(
+                "background-image",
+                &format!("url('{}')", escape_css_url(bg_img)),
+            );
         }
         if let Some(poster) = img_el("detailPoster") {
             poster.dataset().delete("fallbackApplied");
@@ -1217,6 +1237,7 @@ impl App {
         set_text("detailCategory", &get_movie_category_text(movie));
         set_text("detailTitle", &movie.title);
         set_text("detailOriginalTitle", &movie.original_title);
+        set_hidden("detailOriginalTitle", movie.original_title.trim().is_empty());
         set_text(
             "detailDescription",
             if movie.description.is_empty() {
@@ -1269,14 +1290,29 @@ impl App {
                 .map(|id| st.favorites.iter().any(|f| f == id))
                 .unwrap_or(false)
         };
-        set_text(
+        let heart = if active {
+            icons::HEART_SOLID
+        } else {
+            icons::HEART
+        };
+        set_html(
             "favoriteButton",
-            if active { "Bỏ yêu thích" } else { "Yêu thích" },
+            &format!(
+                "{heart}<span>{}</span>",
+                if active { "Đã yêu thích" } else { "Yêu thích" }
+            ),
         );
-        set_attr("favoriteButton", "aria-pressed", if active { "true" } else { "false" });
-        set_text(
+        set_attr(
+            "favoriteButton",
+            "aria-pressed",
+            if active { "true" } else { "false" },
+        );
+        set_html(
             "playerFavoriteButton",
-            if active { "♥ Đã lưu" } else { "♡ Lưu phim" },
+            &format!(
+                "{heart}<span>{}</span>",
+                if active { "Đã lưu" } else { "Lưu phim" }
+            ),
         );
         set_attr(
             "playerFavoriteButton",
@@ -1300,7 +1336,7 @@ impl App {
         };
         set_disabled("playButton", !has_ep);
         set_text(
-            "playButton",
+            "playButtonLabel",
             if has_progress { "Tiếp tục xem" } else { "Xem ngay" },
         );
     }
@@ -1748,13 +1784,17 @@ impl App {
             "aria-expanded",
             if open { "true" } else { "false" },
         );
-        set_text(
+        set_html(
             "playerEpisodeToggle",
-            if open {
-                "✕ Đóng danh sách"
-            } else {
-                "☷ Danh sách tập"
-            },
+            &format!(
+                "{icon}<span>{}</span>",
+                if open {
+                    "Đóng danh sách"
+                } else {
+                    "Danh sách tập"
+                },
+                icon = if open { icons::CLOSE } else { icons::LIST },
+            ),
         );
     }
 
@@ -2039,7 +2079,6 @@ impl App {
         let Some(video) = video_el("videoPlayer") else { return };
         let Some(hls) = create_hls_instance(max_buffer) else { return };
 
-        // Attach HLS fatal error recovery handler
         if let Ok(hls_ns) = Reflect::get(&window(), &JsValue::from_str("Hls")) {
             if let Ok(events) = Reflect::get(&hls_ns, &JsValue::from_str("Events")) {
                 if let Ok(err_event) = Reflect::get(&events, &JsValue::from_str("ERROR")) {
@@ -2336,7 +2375,7 @@ impl App {
         set_text(
             "playerProgressHint",
             if is_embed {
-                "Nguồn nhúng không chia sẻ thời gian xem. Bấm “Đã xem xong” khi kết thúc tập để chuyển tiếp."
+                "Nguồn nhúng không chia sẻ thời gian xem. Bấm “Đã xem xong tập này” khi kết thúc tập để chuyển tiếp."
             } else {
                 "Tiến độ được cập nhật theo thời gian phát thật và lưu riêng từng tập trên thiết bị."
             },
@@ -2367,7 +2406,7 @@ impl App {
             let sel = format!("[data-movie-id=\"{}\"]", escape_selector_attr(&movie.id));
             if let Some(card) = row.query_selector(&sel).ok().flatten() {
                 if let Some(bar) = card
-                    .query_selector(".continue-progress")
+                    .query_selector(".continue-progress-track i")
                     .ok()
                     .flatten()
                     .and_then(|e| e.dyn_into::<HtmlElement>().ok())
@@ -2437,8 +2476,8 @@ impl App {
         let app_tick = self.clone();
         let origin_tick = origin.clone();
         let tick_cb = Closure::wrap(Box::new(move || {
-            let same_origin = app_tick.0.borrow().auto_next_origin.as_deref()
-                == Some(origin_tick.as_str());
+            let same_origin =
+                app_tick.0.borrow().auto_next_origin.as_deref() == Some(origin_tick.as_str());
             if !same_origin
                 || is_hidden("playerView")
                 || app_tick.current_episode_identity() != origin_tick
@@ -2633,7 +2672,7 @@ impl App {
     }
 
     fn clear_playback_timers(&self) {
-        let (t1, t2, iv, pt, ct) = {
+        let (t1, t2, iv, pt) = {
             let mut st = self.0.borrow_mut();
             st.auto_next_origin = None;
             (
@@ -2641,10 +2680,8 @@ impl App {
                 st.auto_next_interval.take(),
                 st.progress_timer.take(),
                 st.player_controls_timer.take(),
-                None::<i32>,
             )
         };
-        let _ = ct;
         if let Some(id) = t1 {
             window().clear_timeout_with_handle(id);
         }
@@ -2716,56 +2753,8 @@ impl App {
         });
     }
 
-    fn run_smart_search(&self) {
-        let query = input_el("searchInput")
-            .map(|i| i.value().trim().to_string())
-            .unwrap_or_default();
-        if query.is_empty() {
-            self.0.borrow_mut().active_smart_result = None;
-            self.render_home();
-            return;
-        }
-        let (movies, active_movie, favorites, history, ratings) = {
-            let mut st = self.0.borrow_mut();
-            st.smart_search_busy = true;
-            let active = st
-                .active_movie_id
-                .as_ref()
-                .and_then(|id| st.movies.iter().find(|m| &m.id == id))
-                .cloned();
-            (
-                st.movies.clone(),
-                active,
-                st.favorites.clone(),
-                st.history.clone(),
-                st.ratings.clone(),
-            )
-        };
-        self.render_home();
-
-        let app = self.clone();
-        spawn_local(async move {
-            let (ids, note) =
-                groq::smart_search(query.clone(), movies, active_movie, favorites, history, ratings)
-                    .await;
-            {
-                let mut st = app.0.borrow_mut();
-                st.active_smart_result = Some(SmartSearchResult {
-                    query,
-                    movie_ids: ids,
-                    note: note.clone(),
-                });
-                st.active_category = "all".to_string();
-                st.smart_search_busy = false;
-            }
-            app.render_all();
-            app.show_toast(&note);
-        });
-    }
-
     fn close_side_panels(&self, except: &str) {
         for (name, panel_id, btn_id) in [
-            ("assistant", "assistantPanel", "assistantButton"),
             ("admin", "adminPanel", "adminButton"),
             ("history", "historyPanel", "historyButton"),
         ] {
@@ -2776,101 +2765,6 @@ impl App {
                 }
             }
         }
-    }
-
-    fn open_assistant(&self) {
-        self.close_side_panels("assistant");
-        set_hidden("assistantPanel", false);
-        if let Some(btn) = by_id("assistantButton") {
-            let _ = btn.class_list().add_1("active");
-        }
-        if let Some(log) = by_id("chatLog") {
-            if log.child_element_count() == 0 {
-                self.add_chat_message(
-                    "assistant",
-                    "Mình có thể gợi ý phim theo mood, tóm tắt nội dung, giải thích thứ tự xem series, hoặc trả lời cách dùng website. Nếu chưa nhập Groq key, mình dùng AI offline ngay trong trình duyệt (Rust/WASM).",
-                    false,
-                );
-            }
-        }
-        focus_id("chatInput");
-    }
-
-    fn close_assistant(&self) {
-        set_hidden("assistantPanel", true);
-        if let Some(btn) = by_id("assistantButton") {
-            let _ = btn.class_list().remove_1("active");
-        }
-        focus_id("assistantButton");
-    }
-
-    fn submit_chat_prompt(&self) {
-        let Some(ta) = textarea_el("chatInput") else { return };
-        let prompt = ta.value().trim().to_string();
-        if prompt.is_empty() {
-            return;
-        }
-        ta.set_value("");
-        self.add_chat_message("user", &prompt, false);
-        self.add_chat_message("assistant", "Đang suy nghĩ...", true);
-
-        let (movies, active_movie, favorites, history, ratings) = {
-            let st = self.0.borrow();
-            let active = st
-                .active_movie_id
-                .as_ref()
-                .and_then(|id| st.movies.iter().find(|m| &m.id == id))
-                .cloned();
-            (
-                st.movies.clone(),
-                active,
-                st.favorites.clone(),
-                st.history.clone(),
-                st.ratings.clone(),
-            )
-        };
-        let app = self.clone();
-        spawn_local(async move {
-            let reply = groq::assistant_reply(
-                prompt,
-                movies,
-                active_movie,
-                favorites,
-                history,
-                ratings,
-                current_year(),
-            )
-            .await;
-            app.replace_pending_chat(&reply);
-        });
-    }
-
-    fn add_chat_message(&self, role: &str, message: &str, pending: bool) {
-        let Some(log) = by_id("chatLog") else { return };
-        if let Ok(article) = document().create_element("article") {
-            article.set_class_name(&format!("chat-message {role}"));
-            if pending {
-                let _ = article.set_attribute("data-pending", "true");
-            }
-            article.set_text_content(Some(message));
-            let _ = log.append_child(&article);
-            log.set_scroll_top(log.scroll_height());
-        }
-    }
-
-    fn replace_pending_chat(&self, message: &str) {
-        let Some(log) = by_id("chatLog") else { return };
-        if let Some(pending) = log
-            .query_selector("[data-pending='true']")
-            .ok()
-            .flatten()
-        {
-            let _ = pending.remove_attribute("data-pending");
-            pending.set_text_content(Some(message));
-        } else {
-            self.add_chat_message("assistant", message, false);
-        }
-        log.set_scroll_top(log.scroll_height());
     }
 
     fn open_admin(&self) {
@@ -2891,7 +2785,7 @@ impl App {
         if let Some(btn) = by_id("adminButton") {
             let _ = btn.class_list().remove_1("active");
         }
-        focus_id("adminButton");
+        focus_id("headerMenu");
     }
 
     fn add_movie_from_form(&self) {
@@ -2985,7 +2879,7 @@ impl App {
         self.add_imported_movies(batch);
         ta.set_value("");
         set_text("importResult", &format!("Import thành công {count} phim."));
-        self.show_toast("Đã import phim vào localStorage.");
+        self.show_toast("Đã import phim vào trình duyệt.");
     }
 
     fn add_imported_movies(&self, mut movies: Vec<Value>) {
@@ -3069,7 +2963,7 @@ impl App {
         set_text(
             "importResult",
             &if count > 0 {
-                format!("Đang lưu local {count} phim import.")
+                format!("Đang lưu cục bộ {count} phim import.")
             } else {
                 "Chưa có phim import.".to_string()
             },
@@ -3094,7 +2988,7 @@ impl App {
         if let Some(btn) = by_id("historyButton") {
             let _ = btn.class_list().remove_1("active");
         }
-        focus_id("historyButton");
+        focus_id("headerMenu");
     }
 
     fn render_history_panel(&self) {
@@ -3141,19 +3035,12 @@ impl App {
         let filters = self.read_filters();
         let chosen = {
             let st = self.0.borrow();
-            let smart_ids = st
-                .active_smart_result
-                .as_ref()
-                .filter(|r| r.query == filters.query.trim())
-                .map(|r| r.movie_ids.as_slice());
             let pool = get_filtered_movies(
                 &st.movies,
                 &st.active_category,
                 &filters,
-                smart_ids,
                 &st.progress,
                 &st.favorites,
-                &st.history,
                 &st.ratings,
             );
             let list: Vec<&Movie> = if pool.is_empty() {
@@ -3285,7 +3172,7 @@ impl App {
             if let Some(inp) = input_el("searchInput") {
                 if inp.value() != q {
                     inp.set_value(&q);
-                    self.0.borrow_mut().active_smart_result = None;
+                    set_hidden("searchClearButton", q.trim().is_empty());
                     self.render_home();
                 }
             }
@@ -3349,12 +3236,12 @@ impl App {
             .unwrap_or_else(|_| "logo.svg".to_string());
 
         let title = match movie {
-            Some(m) => format!("{} - V Hub Cinema", m.title),
-            None => "V Hub Cinema - Rạp phim tại nhà".to_string(),
+            Some(m) => format!("{} — V Hub Cinema", m.title),
+            None => "V Hub Cinema — Rạp phim tại nhà".to_string(),
         };
         let description: String = match movie {
             Some(m) => m.description.chars().take(155).collect(),
-            None => "Web xem phim tĩnh tối ưu cho TV, AI gợi ý phim, lịch sử xem, yêu thích và import phim.".to_string(),
+            None => "Web xem phim tốc độ cao viết bằng Rust WebAssembly, tối ưu Smart TV, lịch sử xem và yêu thích.".to_string(),
         };
         let image = match movie {
             Some(m) if !m.banner.is_empty() => m.banner.clone(),
@@ -3383,11 +3270,11 @@ impl App {
             let _ = body.class_list().toggle_with_force("tv-remote-mode", enabled);
         }
         set_text(
-            "remoteModeButton",
+            "remoteModeLabel",
             if enabled {
-                "Điều hướng bằng remote: Bật"
+                "Remote TV: Bật"
             } else {
-                "Điều hướng bằng remote: Tắt"
+                "Remote TV: Tắt"
             },
         );
         set_attr(
@@ -3401,7 +3288,7 @@ impl App {
         {
             let mut st = self.0.borrow_mut();
             st.settings.theme = if st.settings.theme == "amoled" {
-                "netflix".to_string()
+                "cinema".to_string()
             } else {
                 "amoled".to_string()
             };
@@ -3413,14 +3300,14 @@ impl App {
     fn apply_theme(&self) {
         let is_amoled = self.0.borrow().settings.theme == "amoled";
         if let Some(root) = document().document_element() {
-            let _ = root.set_attribute("data-theme", if is_amoled { "amoled" } else { "netflix" });
+            let _ = root.set_attribute("data-theme", if is_amoled { "amoled" } else { "cinema" });
         }
         set_text(
-            "themeButton",
+            "themeButtonLabel",
             if is_amoled {
-                "Màu mặc định"
+                "Nền Cinema mặc định"
             } else {
-                "Nền AMOLED"
+                "Nền đen OLED"
             },
         );
     }
@@ -3481,9 +3368,7 @@ impl App {
                     return;
                 }
             }
-            if !is_hidden("assistantPanel") {
-                self.close_assistant();
-            } else if !is_hidden("adminPanel") {
+            if !is_hidden("adminPanel") {
                 self.close_admin();
             } else if !is_hidden("historyPanel") {
                 self.close_history_panel();
@@ -3493,13 +3378,18 @@ impl App {
             return;
         }
 
-        if key.eq_ignore_ascii_case("r")
-            && is_hidden("detailView")
-            && is_hidden("assistantPanel")
+        let on_home = is_hidden("detailView")
             && is_hidden("adminPanel")
             && is_hidden("historyPanel")
-            && is_hidden("finishedModal")
-        {
+            && is_hidden("finishedModal");
+
+        if key == "/" && on_home {
+            ke.prevent_default();
+            focus_id("searchInput");
+            return;
+        }
+
+        if key.eq_ignore_ascii_case("r") && on_home {
             self.play_random_movie();
             return;
         }
@@ -3778,7 +3668,10 @@ fn update_ep_progress_dom(
 }
 
 fn build_movie_url(movie_id: &str, season_index: usize, episode_index: usize, play: bool) -> String {
-    let href = window().location().href().unwrap_or_else(|_| "https://ving1009.github.io/".into());
+    let href = window()
+        .location()
+        .href()
+        .unwrap_or_else(|_| "https://ving1009.github.io/".into());
     let Ok(url) = Url::new(&href) else {
         return format!("?movie={movie_id}&season={season_index}&episode={episode_index}");
     };

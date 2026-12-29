@@ -2,41 +2,28 @@ use crate::models::{HistoryEntry, Movie};
 use crate::text::{normalize_text, tokenize};
 use std::collections::{HashMap, HashSet};
 
-const MOOD_KEYWORDS: &[(&str, &[&str])] = &[
-    ("buon", &["drama", "chinh kich", "tinh cam", "cam dong", "tam ly", "anime", "phieu luu"]),
-    ("vui", &["hai", "hai huoc", "gia dinh", "phieu luu"]),
-    ("hoi hop", &["giat gan", "trinh tham", "hanh dong"]),
-    ("so hai", &["kinh di", "bi an", "giat gan"]),
-    ("chill", &["doi thuong", "hai", "phieu luu", "gia dinh"]),
-    ("quai vat", &["hanh dong", "phieu luu", "khoa hoc", "vien tuong"]),
-    ("anime", &["anime", "hoat hinh"]),
-    ("interstellar", &["khoa hoc", "vien tuong", "khong gian", "phieu luu"]),
-];
-
-pub fn local_smart_search(
+pub fn search_movies(
     query: &str,
     movies: &[Movie],
     ratings: &HashMap<String, u8>,
-    _history: &[HistoryEntry],
-    _favorites: &[String],
-) -> (Vec<String>, String) {
+) -> Vec<String> {
     let trimmed = query.trim();
     if trimmed.is_empty() {
-        return (
-            movies.iter().take(24).map(|m| m.id.clone()).collect(),
-            "Hiển thị phim nổi bật.".to_string(),
-        );
+        return movies.iter().map(|m| m.id.clone()).collect();
     }
 
     let normalized_query = normalize_text(trimmed);
-    let mut tokens = tokenize(&normalized_query);
-    tokens.extend(expand_mood_tokens(&tokens, &normalized_query));
+    let tokens = tokenize(&normalized_query);
 
     let mut scored: Vec<(&Movie, f64)> = movies
         .iter()
         .filter_map(|movie| {
             let s = score_movie(movie, &tokens, &normalized_query, ratings);
-            if s > 0.0 { Some((movie, s)) } else { None }
+            if s > 0.0 {
+                Some((movie, s))
+            } else {
+                None
+            }
         })
         .collect();
 
@@ -45,16 +32,10 @@ pub fn local_smart_search(
             .then_with(|| normalize_text(&a.0.title).cmp(&normalize_text(&b.0.title)))
     });
 
-    let ids: Vec<String> = scored.iter().map(|(m, _)| m.id.clone()).collect();
-    let note = if ids.is_empty() {
-        "Chưa thấy phim thật khớp. Hãy thử từ khóa rộng hơn.".to_string()
-    } else {
-        "AI offline (Rust/WASM) đã tìm theo mood, thể loại, tên phần và mô tả.".to_string()
-    };
-    (ids, note)
+    scored.into_iter().map(|(m, _)| m.id.clone()).collect()
 }
 
-pub fn recommend_movies<'a>(
+pub fn recommend_for_viewer<'a>(
     movies: &'a [Movie],
     history: &[HistoryEntry],
     favorites: &[String],
@@ -74,92 +55,6 @@ pub fn recommend_movies<'a>(
     });
 
     scored.into_iter().take(limit).map(|(m, _)| m).collect()
-}
-
-pub fn offline_assistant_reply(
-    prompt: &str,
-    movies: &[Movie],
-    active_movie: Option<&Movie>,
-    history: &[HistoryEntry],
-    favorites: &[String],
-    ratings: &HashMap<String, u8>,
-    current_year: u32,
-) -> String {
-    let trimmed = prompt.trim();
-    if trimmed.is_empty() {
-        return "Bạn muốn mình gợi ý theo tâm trạng, thể loại, hay một phim tương tự phim nào đó?"
-            .to_string();
-    }
-
-    let normalized = normalize_text(trimmed);
-    if normalized.contains("tom tat")
-        || normalized.contains("noi dung")
-        || normalized.contains("summary")
-    {
-        if let Some(active) = active_movie {
-            let desc: String = if active.description.is_empty() {
-                "một câu chuyện giải trí".to_string()
-            } else {
-                active.description.chars().take(260).collect()
-            };
-            return format!("Tóm tắt nhanh: {} xoay quanh {}.", active.title, desc);
-        }
-    }
-
-    if normalized.contains("thu tu")
-        || normalized.contains("series")
-        || normalized.contains("xem truoc")
-        || normalized.contains("xem sau")
-    {
-        if let Some(movie) = active_movie {
-            if let Some(first_season) = movie.seasons.first() {
-                return format!(
-                    "Thứ tự xem đề xuất: xem theo thứ tự phần và tập đang hiển thị. Với phim này, bắt đầu từ {}, tập đầu tiên, rồi đi lần lượt để hệ thống auto-next và lưu lịch sử hoạt động chính xác.",
-                    first_season.name
-                );
-            }
-        }
-    }
-
-    if normalized.contains("website")
-        || normalized.contains("phim moi")
-        || normalized.contains("them phim")
-        || normalized.contains("import")
-        || normalized.contains("yeu thich")
-        || normalized.contains("lich su")
-    {
-        return "Bạn có thể tìm nhanh ở ô trên cùng, bấm Gợi ý AI để hỏi theo tâm trạng, mở Tiện ích → Thêm phim để import link hoặc JSON, và dùng Yêu thích / Lịch sử xem để cá nhân hóa đề xuất.".to_string();
-    }
-
-    let (pick_ids, _) = local_smart_search(trimmed, movies, ratings, history, favorites);
-    let mut titles: Vec<String> = pick_ids
-        .iter()
-        .take(5)
-        .filter_map(|id| movies.iter().find(|m| &m.id == id).map(|m| m.title.clone()))
-        .collect();
-
-    if titles.is_empty() {
-        titles = recommend_movies(movies, history, favorites, ratings, current_year, 5)
-            .into_iter()
-            .map(|m| m.title.clone())
-            .collect();
-    }
-
-    format!("Gợi ý hợp gu lúc này: {}.", titles.join(", "))
-}
-
-pub fn parse_json_object(value: &str) -> serde_json::Value {
-    if let Ok(parsed) = serde_json::from_str::<serde_json::Value>(value) {
-        return parsed;
-    }
-    if let (Some(start), Some(end)) = (value.find('{'), value.rfind('}')) {
-        if start < end {
-            if let Ok(parsed) = serde_json::from_str::<serde_json::Value>(&value[start..=end]) {
-                return parsed;
-            }
-        }
-    }
-    serde_json::json!({})
 }
 
 struct TasteSignals {
@@ -326,18 +221,6 @@ fn score_movie(
         }
     }
     score
-}
-
-fn expand_mood_tokens(tokens: &[String], normalized_query: &str) -> Vec<String> {
-    let mut additions = Vec::new();
-    for (mood, words) in MOOD_KEYWORDS {
-        if normalized_query.contains(mood) || tokens.iter().any(|t| t == mood) {
-            for w in *words {
-                additions.push((*w).to_string());
-            }
-        }
-    }
-    additions
 }
 
 fn fuzzy_title_score(token: &str, normalized_title: &str) -> f64 {

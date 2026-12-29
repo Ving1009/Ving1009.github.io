@@ -3,37 +3,40 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta name="description" content="V Hub Cinema — thư viện phim gọn nhẹ viết bằng Rust WebAssembly, tối ưu Smart TV, chọn từng phần và tiếp tục xem dễ dàng.">
-  <meta name="theme-color" content="#091522">
+  <meta name="description" content="V Hub Cinema — thư viện phim gọn nhẹ viết bằng Rust WebAssembly, tối ưu Smart TV, máy tính và điện thoại.">
+  <meta name="theme-color" content="#07080D">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta property="og:type" content="website">
   <meta property="og:title" content="V Hub Cinema — Rạp phim tại nhà">
-  <meta property="og:description" content="Thư viện phim với các phần và bản phát rõ ràng, tìm kiếm, yêu thích và tiếp tục xem trên TV, laptop, tablet, điện thoại.">
+  <meta property="og:description" content="Thư viện phim với các phần và bản phát rõ ràng, tìm kiếm nhanh, yêu thích và tiếp tục xem trên TV, laptop, tablet, điện thoại.">
   <meta property="og:image" content="https://ving1009.github.io/logo.svg">
   <meta name="twitter:card" content="summary_large_image">
   <title>V Hub Cinema — Rạp phim tại nhà</title>
   <link rel="icon" href="logo.svg" type="image/svg+xml">
   <link rel="dns-prefetch" href="//img.nguonc.com">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap">
   <link rel="manifest" href="manifest.webmanifest">
-  <style>html,body{margin:0;min-height:100vh;background:#091522;color:#f5f5f5;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}.vhub-boot{min-height:100vh;display:grid;place-items:center;gap:14px;align-content:center;text-align:center;padding:24px}.vhub-boot img{width:68px;height:68px}.vhub-boot p{margin:0;color:#9bdfd3;font-weight:700;letter-spacing:.08em;font-size:.9rem}</style>
+  <style>html,body{margin:0;min-height:100vh;background:#07080D;color:#F8FAFC;font-family:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}.vhub-boot{min-height:100vh;display:grid;place-items:center;gap:14px;align-content:center;text-align:center;padding:24px}.vhub-boot img{width:64px;height:64px}.vhub-boot p{margin:0;color:#94A3B8;font-weight:600;font-size:.9rem;letter-spacing:.04em}</style>
 </head>
 <body>
   <div id="app">
     <div class="vhub-boot">
-      <img src="logo.svg" alt="V Hub Cinema" width="68" height="68">
-      <p>Đang khởi tạo V Hub Cinema (Rust WebAssembly)...</p>
+      <img src="logo.svg" alt="V Hub Cinema" width="64" height="64">
+      <p>Đang khởi tạo V Hub Cinema...</p>
     </div>
   </div>
-  <noscript><p style="padding:24px;color:#fff;text-align:center">Vui lòng bật JavaScript &amp; WebAssembly để chạy V Hub Cinema.</p></noscript>
+  <noscript><p style="padding:24px;color:#F8FAFC;text-align:center">Vui lòng bật JavaScript &amp; WebAssembly để mở V Hub Cinema.</p></noscript>
   <script type="application/ld+json" id="structuredData"></script>
   <script type="module">
-    import init from "./pkg/vhub_wasm.js?v=rust2";
+    import init from "./pkg/vhub_wasm.js?v=rust3";
     init().catch((err) => {
       console.error("Không thể khởi tạo V Hub WASM:", err);
       const app = document.getElementById("app");
       if (app) {
-        app.innerHTML = '<div class="vhub-boot"><p style="color:#ff8a8a">Trình duyệt chưa hỗ trợ WebAssembly hoặc không tải được module Rust.</p></div>';
+        app.innerHTML = '<div class="vhub-boot"><p style="color:#FDA4AF">Trình duyệt chưa hỗ trợ WebAssembly hoặc không tải được ứng dụng.</p></div>';
       }
     });
   </script>

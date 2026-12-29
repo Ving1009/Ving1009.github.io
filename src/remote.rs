@@ -107,7 +107,6 @@ pub fn get_focus_root() -> Option<Element> {
     for id in [
         "finishedModal",
         "playerView",
-        "assistantPanel",
         "adminPanel",
         "historyPanel",
         "detailView",

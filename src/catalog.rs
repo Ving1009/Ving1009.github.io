@@ -1,8 +1,8 @@
-use crate::ai::local_smart_search;
 use crate::models::{
-    category_id_to_name, Episode, EpisodePosition, FilterState, HistoryEntry, Movie,
-    MovieProgress, RelativeEpisode, Season,
+    category_id_to_name, Episode, EpisodePosition, FilterState, Movie, MovieProgress,
+    RelativeEpisode, Season,
 };
+use crate::search::search_movies;
 use crate::text::{
     create_poster_placeholder, get_season_presentation, is_embed_url, is_valid_url,
     normalize_text, repair_text, sanitize_media_url, slugify, split_list, unique_slug,
@@ -594,25 +594,16 @@ pub fn get_filtered_movies<'a>(
     movies: &'a [Movie],
     active_category: &str,
     filters: &FilterState,
-    smart_ids: Option<&[String]>,
     progress: &HashMap<String, MovieProgress>,
     favorites: &[String],
-    history: &[HistoryEntry],
     ratings: &HashMap<String, u8>,
 ) -> Vec<&'a Movie> {
     let mut list = get_category_movies(movies, active_category, progress, favorites, ratings);
     let query = filters.query.trim();
 
-    if let Some(ids) = smart_ids {
-        let allowed: HashSet<&str> = list.iter().map(|m| m.id.as_str()).collect();
-        list = ids
-            .iter()
-            .filter(|id| allowed.contains(id.as_str()))
-            .filter_map(|id| movies.iter().find(|m| &m.id == id))
-            .collect();
-    } else if !query.is_empty() {
+    if !query.is_empty() {
         let owned: Vec<Movie> = list.iter().map(|m| (*m).clone()).collect();
-        let (matched_ids, _) = local_smart_search(query, &owned, ratings, history, favorites);
+        let matched_ids = search_movies(query, &owned, ratings);
         list = matched_ids
             .iter()
             .filter_map(|id| movies.iter().find(|m| &m.id == id))

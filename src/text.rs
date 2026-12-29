@@ -433,13 +433,13 @@ pub fn create_poster_placeholder(title: &str, is_wide: bool) -> String {
 
     let svg = format!(
         "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"{w}\" height=\"{h}\" viewBox=\"0 0 {w} {h}\">\
-        <defs><linearGradient id=\"g\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop stop-color=\"#173344\"/><stop offset=\"1\" stop-color=\"#070d19\"/></linearGradient></defs>\
+        <defs><linearGradient id=\"g\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop stop-color=\"#1a1d2e\"/><stop offset=\"1\" stop-color=\"#07080d\"/></linearGradient></defs>\
         <rect width=\"100%\" height=\"100%\" fill=\"url(#g)\"/>\
-        <circle cx=\"{cx:.1}\" cy=\"{cy:.1}\" r=\"{r:.1}\" fill=\"#65dec9\" opacity=\".09\"/>\
-        <rect x=\"{rx:.1}\" y=\"{ry:.1}\" width=\"{rw:.1}\" height=\"{rw:.1}\" rx=\"22\" fill=\"none\" stroke=\"#65dec9\" stroke-width=\"6\"/>\
-        <path d=\"M {px1:.1} {py1:.1} L {px1:.1} {py2:.1} L {px2:.1} {pym:.1} Z\" fill=\"#f4c887\"/>\
+        <circle cx=\"{cx:.1}\" cy=\"{cy:.1}\" r=\"{r:.1}\" fill=\"#e11d48\" opacity=\".14\"/>\
+        <rect x=\"{rx:.1}\" y=\"{ry:.1}\" width=\"{rw:.1}\" height=\"{rw:.1}\" rx=\"22\" fill=\"none\" stroke=\"#e11d48\" stroke-width=\"6\"/>\
+        <path d=\"M {px1:.1} {py1:.1} L {px1:.1} {py2:.1} L {px2:.1} {pym:.1} Z\" fill=\"#f8fafc\"/>\
         {texts}\
-        <text x=\"50%\" y=\"{fy:.1}\" fill=\"#65dec9\" font-family=\"Arial,sans-serif\" font-size=\"{fs}\" text-anchor=\"middle\" letter-spacing=\"3\">V HUB CINEMA</text>\
+        <text x=\"50%\" y=\"{fy:.1}\" fill=\"#94a3b8\" font-family=\"Arial,sans-serif\" font-size=\"{fs}\" text-anchor=\"middle\" letter-spacing=\"3\">V HUB CINEMA</text>\
         </svg>",
         w = width as u32,
         h = height as u32,
