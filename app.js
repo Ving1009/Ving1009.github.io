@@ -50,8 +50,6 @@
     activeSmartResult: null,
     smartSearchBusy: false,
     hls: null,
-    playerSession: null,
-    embedAutoNextTimer: null,
     progressTimer: null,
     playerControlsTimer: null,
     autoNextTimer: null,
@@ -65,7 +63,6 @@
     settings: Object.assign({
       autoplay: true,
       theme: "netflix",
-      embedAutoNext: false,
       remoteNavigation: false
     }, loadJsonWithLegacy(STORAGE_KEYS.settings, LEGACY_KEYS.settings, {})),
     ratings: loadJson(STORAGE_KEYS.ratings, {}),
@@ -223,7 +220,7 @@
     renderQuickPrompts();
     renderAll();
     applyRouteFromUrl(false);
-    // Không bật Service Worker; tránh TV giữ bản player/phim cũ.
+    unregisterLegacyServiceWorkers();
     if (isRemoteNavigationEnabled()) { focusElement(els.homeButton); }
   }
 
@@ -268,18 +265,6 @@
       renderAll();
       replaceRoute();
       focusElement(els.navList.querySelector('[data-category-id="' + state.activeCategory + '"]'));
-    });
-
-    els.navList.addEventListener("change", function (event) {
-      var select = event.target.closest("[data-category-select]");
-      if (!select) {
-        return;
-      }
-      state.activeCategory = select.value;
-      state.activeSmartResult = null;
-      renderAll();
-      replaceRoute();
-      focusElement(els.movieGrid.querySelector("[data-focusable]") || els.searchInput);
     });
 
     els.headerMenu.addEventListener("click", function (event) {
@@ -357,7 +342,7 @@
       var playTarget = event.target.closest("[data-hero-play]");
       var detailTarget = event.target.closest("[data-hero-detail]");
       if (playTarget) {
-        openDetail(playTarget.dataset.heroPlay);
+        openDetail(playTarget.dataset.heroPlay, { play: true });
       } else if (detailTarget) {
         openDetail(detailTarget.dataset.heroDetail);
       }
@@ -372,6 +357,7 @@
 
     els.clearHistoryButton.addEventListener("click", clearAllHistory);
     els.closeDetailButton.addEventListener("click", closeDetail);
+    els.detailBackdrop.addEventListener("click", closeDetail);
     els.playButton.addEventListener("click", playCurrentSelection);
     els.favoriteButton.addEventListener("click", toggleFavorite);
     els.shareButton.addEventListener("click", shareCurrentMovie);
@@ -468,6 +454,13 @@
     els.videoPlayer.addEventListener("ended", function () {
       showPlayerControls(true);
       handleEpisodeEnded("video-ended");
+    });
+    els.videoPlayer.addEventListener("error", function () {
+      if (els.playerView.hidden || els.videoPlayer.hidden || !els.videoPlayer.getAttribute("src")) {
+        return;
+      }
+      showPlayerControls(true);
+      showToast("Không phát được nguồn video này. Hãy thử tập hoặc bản phát khác.");
     });
 
     els.playerView.addEventListener("pointermove", function () {
@@ -585,6 +578,12 @@
     els.chatForm.addEventListener("submit", function (event) {
       event.preventDefault();
       submitChatPrompt();
+    });
+    els.chatInput.addEventListener("keydown", function (event) {
+      if (event.key === "Enter" && !event.shiftKey) {
+        event.preventDefault();
+        submitChatPrompt();
+      }
     });
 
     els.closeAdminButton.addEventListener("click", closeAdmin);
@@ -824,7 +823,7 @@
   }
 
   function renderContinueRow() {
-    var items = getContinueMovies().slice(0, 12);
+    var items = state.activeCategory === "continue" ? [] : getContinueMovies().slice(0, 12);
     els.continueShelf.hidden = items.length === 0;
     els.continueRow.innerHTML = items.map(renderContinueCard).join("");
   }
@@ -896,12 +895,13 @@
     var episodeMode = els.episodeFilter.value;
 
     return movies.filter(function (movie) {
-      var episodeCount = countEpisodes(movie);
+      var singleFilm = isSingleFilm(movie);
+      var episodeCount = getLogicalEpisodeCount(movie);
       var matchesEpisodes = episodeMode === "all" ||
-        episodeMode === "single" && episodeCount <= 1 ||
-        episodeMode === "short" && episodeCount >= 1 && episodeCount <= 12 ||
-        episodeMode === "medium" && episodeCount >= 13 && episodeCount <= 30 ||
-        episodeMode === "long" && episodeCount > 30;
+        episodeMode === "single" && singleFilm ||
+        episodeMode === "short" && !singleFilm && episodeCount >= 1 && episodeCount <= 12 ||
+        episodeMode === "medium" && !singleFilm && episodeCount >= 13 && episodeCount <= 30 ||
+        episodeMode === "long" && !singleFilm && episodeCount > 30;
 
       return (genre === "all" || (movie.genres || []).indexOf(genre) !== -1) &&
         (year === "all" || String(movie.year || "") === year) &&
@@ -940,7 +940,7 @@
       });
     } else if (mode === "episodes-desc") {
       sorted.sort(function (a, b) {
-        return countEpisodes(b) - countEpisodes(a) || a.title.localeCompare(b.title, "vi");
+        return getLogicalEpisodeCount(b) - getLogicalEpisodeCount(a) || a.title.localeCompare(b.title, "vi");
       });
     }
     return sorted;
@@ -963,8 +963,8 @@
 
   function renderMovieCard(movie, variant) {
     var progress = state.progress[movie.id];
-    var episodeCount = countEpisodes(movie);
-    var watchedCount = getWatchedEpisodeCount(movie);
+    var episodeCount = getLogicalEpisodeCount(movie);
+    var watchedCount = Math.min(episodeCount, getWatchedEpisodeCount(movie));
     var rating = getDisplayRating(movie);
     var classes = "movie-card" + (variant === "row" ? " row-card" : "");
     var badges = buildMetaBadges(movie);
@@ -989,7 +989,7 @@
       '<span class="movie-kicker">' + escapeHtml((movie.genres || [])[0] || getMovieCategoryText(movie)) + '</span>',
       '<span class="movie-title">' + escapeHtml(movie.title) + '</span>',
       '<span class="movie-desc">' + escapeHtml(movie.description || "") + '</span>',
-      '<span class="movie-stat"><strong>' + rating.toFixed(1) + '</strong>/10 · ' + episodeCount + ' tập</span>',
+      '<span class="movie-stat"><strong>' + rating.toFixed(1) + '</strong>/10 · ' + escapeHtml(formatEpisodeSummary(movie)) + '</span>',
       '<span class="badge-line">' + badges.slice(0, 5).join("") + '</span>',
       '<span class="hover-cta">Xem ngay</span>',
       '</span>',
@@ -1023,7 +1023,7 @@
     if (movie.country) {
       badges.push('<span class="badge">' + escapeHtml(movie.country) + '</span>');
     }
-    badges.push('<span class="badge">' + countEpisodes(movie) + ' tập</span>');
+    badges.push('<span class="badge">' + escapeHtml(formatEpisodeSummary(movie)) + '</span>');
     (movie.genres || []).slice(0, 3).forEach(function (genre) {
       badges.push('<span class="badge">' + escapeHtml(genre) + '</span>');
     });
@@ -1045,7 +1045,9 @@
     }
 
     options = options || {};
-    state.lastFocused = document.activeElement;
+    if (els.detailView.hidden) {
+      state.lastFocused = document.activeElement;
+    }
     state.activeMovieId = movie.id;
 
     var saved = state.progress[movie.id];
@@ -1056,16 +1058,19 @@
 
     hydrateDetail(movie);
     els.detailView.hidden = false;
+    els.detailView.scrollTop = 0;
     document.body.classList.add("modal-open");
     renderDetailEpisodes();
     renderRating();
     renderComments();
     renderRelatedMovies();
     updateSeo(movie);
-    updateRouteForCurrent(false, options.replaceRoute !== true);
+    if (!options.fromPopstate) {
+      updateRouteForCurrent(false, options.replaceRoute !== true);
+    }
 
     if (options.play) {
-      playCurrentSelection();
+      playCurrentSelection({ fromPopstate: Boolean(options.fromPopstate) });
     } else {
       focusElement(els.playButton);
     }
@@ -1073,6 +1078,7 @@
 
   function hydrateDetail(movie) {
     els.detailBackdrop.style.backgroundImage = "url('" + escapeCssUrl(movie.banner || movie.thumbnail) + "')";
+    delete els.detailPoster.dataset.fallbackApplied;
     els.detailPoster.src = movie.thumbnail;
     els.detailPoster.alt = movie.title;
     els.detailCategory.textContent = getMovieCategoryText(movie);
@@ -1083,7 +1089,7 @@
       '<span class="badge">' + escapeHtml(movie.status || "Hoàn thành") + '</span>',
       '<span class="badge">' + escapeHtml(movie.country || "Đang cập nhật") + '</span>',
       '<span class="badge">' + escapeHtml(movie.year || "N/A") + '</span>',
-      '<span class="badge">' + countEpisodes(movie) + ' tập</span>',
+      '<span class="badge">' + escapeHtml(formatEpisodeSummary(movie)) + '</span>',
       '<span class="badge rating-badge">' + getDisplayRating(movie).toFixed(1) + '/10</span>'
     ].join("") + (movie.genres || []).map(function (genre) {
       return '<span class="badge">' + escapeHtml(genre) + '</span>';
@@ -1092,13 +1098,23 @@
     renderPlayButton();
   }
 
-  function closeDetail() {
+  function closeDetail(options) {
+    options = options && typeof options === "object" && !("target" in options) ? options : {};
+    if (els.detailView.hidden) {
+      return;
+    }
     els.detailView.hidden = true;
     document.body.classList.remove("modal-open");
     state.activeMovieId = null;
     updateSeo(null);
-    replaceRoute();
-    focusElement(state.lastFocused || els.movieGrid.querySelector("[data-focusable]") || els.homeButton);
+    if (!options.fromPopstate) {
+      replaceRoute();
+    }
+    var target = state.lastFocused && document.contains(state.lastFocused) && isVisible(state.lastFocused)
+      ? state.lastFocused
+      : els.movieGrid.querySelector("[data-focusable]") || els.homeButton;
+    state.lastFocused = null;
+    focusElement(target);
   }
 
   function renderFavoriteButton() {
@@ -1148,15 +1164,35 @@
   }
 
   function getSeasonPresentation(name) {
-    var full = String(name || "Phần phim");
+    var full = String(name || "Phần phim").trim();
     var parts = full.split(/\s*•\s*/);
     var main = parts[0].trim();
+    var language = parts.slice(1).join(" • ").trim();
     var yearMatch = main.match(/\((19|20)\d{2}\)/);
     var year = yearMatch ? yearMatch[0].slice(1, -1) : "";
     main = main.replace(/\s*\((?:19|20)\d{2}\)/g, "").trim();
+
+    var standaloneLang = !language && /^(lồng tiếng|vietsub|thuyết minh|phụ đề)$/i.test(main);
+    if (standaloneLang) {
+      language = main;
+      return {
+        title: "Bản " + main,
+        baseTitle: "",
+        language: language,
+        year: year,
+        kind: "Bản phát"
+      };
+    }
+
     var kind = /^movie\b|phim điện ảnh|phim lẻ/i.test(main) ? "Phim điện ảnh" :
       /ngoại truyện/i.test(main) ? "Ngoại truyện" : "Phần phim";
-    return { title: main || "Phần phim", language: parts.slice(1).join(" • ") || "Bản tiêu chuẩn", year: year, kind: kind };
+    return {
+      title: main || "Phần phim",
+      baseTitle: normalizeText(main),
+      language: language || "Bản tiêu chuẩn",
+      year: year,
+      kind: kind
+    };
   }
 
   function readableEpisodeTitle(episode, index) {
@@ -1382,7 +1418,8 @@
     showToast("Đã xóa tiến trình của phim này.");
   }
 
-  function playCurrentSelection() {
+  function playCurrentSelection(options) {
+    options = options && typeof options === "object" && !("target" in options) ? options : {};
     var movie = getActiveMovie();
     var episode = getActiveEpisode();
     if (!movie || !episode) {
@@ -1398,14 +1435,6 @@
     els.playerView.hidden = false;
     document.body.classList.add("player-open");
     updatePlayerListToggle();
-    state.playerSession = {
-      movieId: movie.id,
-      seasonIndex: state.activeSeasonIndex,
-      episodeIndex: state.activeEpisodeIndex,
-      startedAt: Date.now(),
-      baseTime: getStoredCurrentTime(movie.id, state.activeSeasonIndex, state.activeEpisodeIndex),
-      duration: inferEpisodeDuration(movie, episode)
-    };
 
     state.playerBrowseSeasonIndex = state.activeSeasonIndex;
     state.playerPage = Math.floor(state.activeEpisodeIndex / EPISODE_PAGE_SIZE);
@@ -1414,7 +1443,9 @@
     markCurrentEpisodeProgress(false, true);
     updateLiveProgressUI();
     addHistoryEntry(movie, episode, false);
-    updateRouteForCurrent(true, true);
+    if (!options.fromPopstate) {
+      updateRouteForCurrent(true, true);
+    }
     startProgressTimer();
     showPlayerControls(false);
     focusElement(els.playerCloseButton);
@@ -1434,15 +1465,16 @@
     var season = movie.seasons[state.activeSeasonIndex] || {};
     var metaParts = [readableEpisodeTitle(episode, state.activeEpisodeIndex), season.name || "Mùa 1", movie.year || "", getMovieCategoryText(movie)].filter(Boolean);
     els.playerKicker.textContent = (movie.genres || [])[0] || "Đang xem";
-    els.playerTitle.textContent = countEpisodes(movie) > 1 ?
-      movie.title + " · " + readableEpisodeTitle(episode, state.activeEpisodeIndex) : movie.title;
+    els.playerTitle.textContent = isSingleFilm(movie) ?
+      movie.title : movie.title + " · " + readableEpisodeTitle(episode, state.activeEpisodeIndex);
     els.playerMeta.textContent = metaParts.join(" · ");
+    delete els.playerChannelPoster.dataset.fallbackApplied;
     els.playerChannelPoster.src = movie.thumbnail || "logo.svg";
     els.playerChannelPoster.alt = "";
     els.playerChannelSubtitle.textContent = season.name || "Thư viện phim";
     renderPlayerFavoriteButton();
     updateLiveProgressUI();
-    els.playerEpisodeCount.textContent = countEpisodes(movie) + " tập";
+    els.playerEpisodeCount.textContent = formatEpisodeSummary(movie);
     els.playerPrevButton.disabled = !getRelativeEpisode(-1);
     els.playerNextButton.disabled = !getRelativeEpisode(1);
 
@@ -1510,8 +1542,8 @@
     els.playerEmbedButton.hidden = true;
     els.playerMarkDoneButton.hidden = true;
 
-    if (!sourceUrl) {
-      showToast("Tập này chưa có link video.");
+    if (!sourceUrl || !isValidUrl(sourceUrl)) {
+      showToast("Tập này chưa có link video hợp lệ.");
       return;
     }
 
@@ -1534,6 +1566,7 @@
         els.videoPlayer.src = sourceUrl;
       } else if (window.Hls && window.Hls.isSupported()) {
         state.hls = new window.Hls({ maxBufferLength: 45 });
+        attachHlsErrorHandler(state.hls);
         state.hls.loadSource(sourceUrl);
         state.hls.attachMedia(els.videoPlayer);
       } else {
@@ -1544,6 +1577,7 @@
           }
           teardownHls();
           state.hls = new window.Hls({ maxBufferLength: 20 });
+          attachHlsErrorHandler(state.hls);
           state.hls.loadSource(sourceUrl);
           state.hls.attachMedia(els.videoPlayer);
           var promise = els.videoPlayer.play();
@@ -1682,14 +1716,6 @@
     return position ? position.currentTime : 0;
   }
 
-  function getCurrentPlaybackDuration(existing) {
-    if (!els.videoPlayer.hidden && !els.playerView.hidden) {
-      return getFiniteVideoDuration();
-    }
-    var position = getSavedEpisodePosition(existing, state.activeSeasonIndex, state.activeEpisodeIndex);
-    return position ? position.duration : 0;
-  }
-
   function formatPlaybackClock(seconds) {
     if (!Number.isFinite(seconds) || seconds < 0) { return "--:--"; }
     var total = Math.max(0, Math.floor(seconds));
@@ -1750,7 +1776,7 @@
       '[data-season-index="' + season + '"][data-episode-index="' + episode + '"]', percent, status);
     updateEpisodeProgressDom(els.playerEpisodeList,
       '[data-player-season="' + season + '"][data-player-episode="' + episode + '"]', percent, status);
-    var continueCard = els.continueRow.querySelector('[data-movie-id="' + movie.id + '"]');
+    var continueCard = els.continueRow.querySelector('[data-movie-id="' + escapeSelectorAttr(movie.id) + '"]');
     if (continueCard) {
       var continueBar = continueCard.querySelector(".continue-progress");
       if (continueBar) { continueBar.style.width = (viewed ? 100 : percent) + "%"; }
@@ -1848,7 +1874,8 @@
     focusElement(els.replayButton);
   }
 
-  function closePlayer() {
+  function closePlayer(options) {
+    options = options && typeof options === "object" && !("target" in options) ? options : {};
     if (els.playerView.hidden) {
       return;
     }
@@ -1870,20 +1897,21 @@
     document.body.classList.remove("player-open");
     unlockScreenOrientation();
     exitPlayerFullscreen();
-    state.playerSession = null;
     renderAll();
-    renderDetailEpisodes();
-    updateRouteForCurrent(false, false);
-    focusElement(els.playButton);
+    if (!els.detailView.hidden) {
+      renderDetailEpisodes();
+    }
+    if (!options.fromPopstate) {
+      updateRouteForCurrent(false, false);
+    }
+    focusElement(!els.detailView.hidden ? els.playButton : (els.movieGrid.querySelector("[data-focusable]") || els.homeButton));
   }
 
   function clearPlaybackTimers() {
-    window.clearTimeout(state.embedAutoNextTimer);
     window.clearTimeout(state.autoNextTimer);
     window.clearInterval(state.autoNextInterval);
     window.clearInterval(state.progressTimer);
     window.clearTimeout(state.playerControlsTimer);
-    state.embedAutoNextTimer = null;
     state.autoNextTimer = null;
     state.autoNextInterval = null;
     state.autoNextOrigin = null;
@@ -1956,7 +1984,7 @@
     var orientation = screen.orientation || screen.mozOrientation || screen.msOrientation;
     if (!orientation || typeof orientation.lock !== "function") {
       if (showHint) {
-        showToast("Thiáº¿t bá»‹ nÃ y chÆ°a há»— trá»£ tá»± xoay ngang.");
+        showToast("Thiết bị này chưa hỗ trợ tự xoay ngang.");
       }
       return;
     }
@@ -1965,13 +1993,13 @@
       if (result && typeof result.catch === "function") {
         result.catch(function () {
           if (showHint) {
-            showToast("HÃ£y cho phÃ©p toÃ n mÃ n hÃ¬nh Ä‘á»ƒ xoay ngang.");
+            showToast("Hãy cho phép toàn màn hình để xoay ngang.");
           }
         });
       }
     } catch (error) {
       if (showHint) {
-        showToast("HÃ£y cho phÃ©p toÃ n mÃ n hÃ¬nh Ä‘á»ƒ xoay ngang.");
+        showToast("Hãy cho phép toàn màn hình để xoay ngang.");
       }
     }
   }
@@ -2017,6 +2045,32 @@
       throw error;
     });
     return hlsLibraryPromise;
+  }
+
+  function attachHlsErrorHandler(hls) {
+    if (!hls || !window.Hls || !window.Hls.Events) {
+      return;
+    }
+    var mediaRecoveryTried = false;
+    var networkRecoveryTried = false;
+    hls.on(window.Hls.Events.ERROR, function (_, data) {
+      if (!data || !data.fatal) {
+        return;
+      }
+      if (data.type === window.Hls.ErrorTypes.NETWORK_ERROR && !networkRecoveryTried) {
+        networkRecoveryTried = true;
+        hls.startLoad();
+        return;
+      }
+      if (data.type === window.Hls.ErrorTypes.MEDIA_ERROR && !mediaRecoveryTried) {
+        mediaRecoveryTried = true;
+        hls.recoverMediaError();
+        return;
+      }
+      teardownHls();
+      showPlayerControls(true);
+      showToast("Luồng video HLS gặp lỗi. Hãy thử lại hoặc chọn bản phát khác.");
+    });
   }
 
   function teardownHls() {
@@ -2241,6 +2295,9 @@
       if (!isValidUrl(raw.thumbnail)) {
         errors.push(label + ": thumbnail không hợp lệ.");
       }
+      if (raw.banner && !isValidUrl(raw.banner)) {
+        errors.push(label + ": banner không hợp lệ.");
+      }
       if (!raw.description) {
         errors.push(label + ": thiếu mô tả.");
       }
@@ -2359,6 +2416,9 @@
     saveJson(STORAGE_KEYS.history, state.history);
     renderAll();
     renderHistoryPanel();
+    if (!els.detailView.hidden && getActiveMovie()) {
+      renderDetailEpisodes();
+    }
     showToast("Đã xóa toàn bộ lịch sử xem.");
   }
 
@@ -2371,6 +2431,9 @@
     saveJson(STORAGE_KEYS.history, state.history);
     renderAll();
     renderHistoryPanel();
+    if (!els.detailView.hidden && state.activeMovieId === movieId) {
+      renderDetailEpisodes();
+    }
   }
 
   function playRandomMovie() {
@@ -2389,7 +2452,8 @@
     if (!movie) {
       return;
     }
-    var url = buildMovieUrl(movie.id, state.activeSeasonIndex, state.activeEpisodeIndex, false);
+    var relativeUrl = buildMovieUrl(movie.id, state.activeSeasonIndex, state.activeEpisodeIndex, false);
+    var url = new URL(relativeUrl, window.location.href).href;
     if (navigator.share) {
       navigator.share({
         title: movie.title,
@@ -2473,28 +2537,48 @@
 
   function applyRouteFromUrl(shouldPush) {
     var params = new URLSearchParams(window.location.search);
+    var queryParam = params.get("q");
+    if (queryParam !== null && queryParam !== els.searchInput.value) {
+      els.searchInput.value = queryParam;
+      state.activeSmartResult = null;
+      renderHome();
+    }
     var movieId = params.get("movie");
     if (!movieId) {
+      els.finishedModal.hidden = true;
+      if (!els.playerView.hidden) {
+        closePlayer({ fromPopstate: true });
+      }
+      if (!els.detailView.hidden) {
+        closeDetail({ fromPopstate: true });
+      }
       return;
     }
     var movie = findMovie(movieId);
     if (!movie) {
       return;
     }
-    var seasonIndex = Number(params.get("season") || 0);
-    var episodeIndex = Number(params.get("episode") || 0);
+    var seasonIndex = clampIndex(Number(params.get("season") || 0), movie.seasons.length);
+    var episodeCount = (movie.seasons[seasonIndex] && movie.seasons[seasonIndex].episodes.length) || 1;
+    var episodeIndex = clampIndex(Number(params.get("episode") || 0), episodeCount);
+    var wantsPlay = params.get("play") === "1";
+
+    if (!wantsPlay && !els.playerView.hidden) {
+      closePlayer({ fromPopstate: true });
+    }
     openDetail(movieId, {
-      seasonIndex: clampIndex(seasonIndex, movie.seasons.length),
-      episodeIndex: clampIndex(episodeIndex, (movie.seasons[seasonIndex] && movie.seasons[seasonIndex].episodes.length) || 1),
-      play: false,
-      replaceRoute: !shouldPush
+      seasonIndex: seasonIndex,
+      episodeIndex: episodeIndex,
+      play: wantsPlay,
+      replaceRoute: !shouldPush,
+      fromPopstate: !shouldPush
     });
   }
 
   function updateSeo(movie) {
     var title = movie ? movie.title + " - V Hub Cinema" : "V Hub Cinema - Rạp phim tại nhà";
     var description = movie ? String(movie.description || "").slice(0, 155) : "Web xem phim tĩnh tối ưu cho TV, AI gợi ý phim, lịch sử xem, yêu thích và import phim.";
-    var image = movie ? movie.banner || movie.thumbnail : "https://dummyimage.com/1200x630/050505/f5f1e8&text=V+Hub";
+    var image = movie ? movie.banner || movie.thumbnail : new URL("logo.svg", window.location.href).href;
 
     document.title = title;
     setMeta("description", description);
@@ -2661,7 +2745,9 @@
       return;
     }
 
-    if (key.toLowerCase && key.toLowerCase() === "r") {
+    if (key.toLowerCase && key.toLowerCase() === "r" &&
+        els.detailView.hidden && els.assistantPanel.hidden &&
+        els.adminPanel.hidden && els.historyPanel.hidden && els.finishedModal.hidden) {
       playRandomMovie();
       return;
     }
@@ -2673,8 +2759,10 @@
     }
 
     // On laptops and tablets, native Enter activates buttons exactly once.
+    // Never hijack Enter on <select>, which needs native browser dropdown handling.
     if (isRemoteNavigationEnabled() && key === "Enter" && active &&
-        active.matches("button, [data-focusable], select")) {
+        active.tagName !== "SELECT" &&
+        active.matches("button, [data-focusable]")) {
       event.preventDefault();
       active.click();
     }
@@ -2812,12 +2900,16 @@
       categories = inferCategories({ genres: genres, seasons: seasons });
     }
 
+    var fallbackPoster = createPosterPlaceholder(title, false);
+    var thumbnail = sanitizeMediaUrl(movie.thumbnail || movie.poster || movie.image, fallbackPoster);
+    var banner = sanitizeMediaUrl(movie.banner || movie.backdrop || "", thumbnail);
+
     return {
       id: slugify(id),
       title: title,
       originalTitle: repairText(movie.originalTitle || movie.original_name || movie.originalName || ""),
-      thumbnail: movie.thumbnail || movie.poster || movie.image || createPosterPlaceholder(title, false),
-      banner: movie.banner || movie.backdrop || movie.thumbnail || movie.poster || "",
+      thumbnail: thumbnail,
+      banner: banner,
       description: repairText(movie.description || movie.overview || ""),
       category: categories,
       categories: categories,
@@ -2845,19 +2937,20 @@
 
     return seasons.map(function (season, seasonIndex) {
       var episodes = (season.episodes || []).map(function (episode, episodeIndex) {
+        var rawVideoUrl = String(episode.videoUrl || episode.embedUrl || episode.url || "").trim();
         return {
           id: episode.id || "s" + (seasonIndex + 1) + "e" + (episodeIndex + 1),
           title: repairText(episode.title || episode.name || "Tập " + (episodeIndex + 1)),
-          videoUrl: episode.videoUrl || episode.embedUrl || episode.url || "",
+          videoUrl: isValidUrl(rawVideoUrl) ? rawVideoUrl : "",
           durationSeconds: Number(episode.durationSeconds || episode.duration || 0)
         };
       });
 
-      if (!episodes.length && movie.videoUrl) {
+      if (!episodes.length && movie.videoUrl && isValidUrl(movie.videoUrl)) {
         episodes.push({
           id: "movie",
           title: movieTitle,
-          videoUrl: movie.videoUrl,
+          videoUrl: String(movie.videoUrl).trim(),
           durationSeconds: Number(movie.durationSeconds || 0)
         });
       }
@@ -2966,11 +3059,68 @@
 
   function getRelativeEpisode(offset) {
     var movie = getActiveMovie();
-    var flat = flattenEpisodes(movie);
-    var currentIndex = flat.findIndex(function (item) {
-      return item.seasonIndex === state.activeSeasonIndex && item.episodeIndex === state.activeEpisodeIndex;
+    if (!movie || !movie.seasons || !movie.seasons.length || !offset) {
+      return null;
+    }
+    var step = offset > 0 ? 1 : -1;
+    var currentSeason = movie.seasons[state.activeSeasonIndex];
+    if (!currentSeason || !currentSeason.episodes) {
+      return null;
+    }
+    var nextEpisodeIndex = state.activeEpisodeIndex + step;
+    if (nextEpisodeIndex >= 0 && nextEpisodeIndex < currentSeason.episodes.length) {
+      return {
+        seasonIndex: state.activeSeasonIndex,
+        episodeIndex: nextEpisodeIndex,
+        season: currentSeason,
+        episode: currentSeason.episodes[nextEpisodeIndex]
+      };
+    }
+
+    // Crossing season boundary: group seasons by part (baseTitle) so finishing
+    // one audio track (e.g. Lồng Tiếng) advances to the next part in the same
+    // language instead of restarting the same part in Vietsub.
+    var groups = [];
+    var groupMap = {};
+    movie.seasons.forEach(function (season, index) {
+      if (!season.episodes || !season.episodes.length) {
+        return;
+      }
+      var info = getSeasonPresentation(season.name);
+      var key = info.baseTitle;
+      if (!Object.prototype.hasOwnProperty.call(groupMap, key)) {
+        groupMap[key] = { key: key, items: [] };
+        groups.push(groupMap[key]);
+      }
+      groupMap[key].items.push({
+        seasonIndex: index,
+        season: season,
+        language: normalizeText(info.language)
+      });
     });
-    return currentIndex === -1 ? null : flat[currentIndex + offset] || null;
+
+    var currentInfo = getSeasonPresentation(currentSeason.name);
+    var currentLang = normalizeText(currentInfo.language);
+    var currentGroupIdx = groups.findIndex(function (group) {
+      return group.key === currentInfo.baseTitle;
+    });
+    if (currentGroupIdx === -1) {
+      return null;
+    }
+    var targetGroup = groups[currentGroupIdx + step];
+    if (!targetGroup || !targetGroup.items.length) {
+      return null;
+    }
+    var targetEntry = targetGroup.items.find(function (item) {
+      return item.language === currentLang;
+    }) || targetGroup.items[0];
+    var targetEpIndex = step > 0 ? 0 : targetEntry.season.episodes.length - 1;
+    return {
+      seasonIndex: targetEntry.seasonIndex,
+      episodeIndex: targetEpIndex,
+      season: targetEntry.season,
+      episode: targetEntry.season.episodes[targetEpIndex]
+    };
   }
 
   function hasNextEpisode() {
@@ -2996,6 +3146,45 @@
 
   function countEpisodes(movie) {
     return flattenEpisodes(movie).length;
+  }
+
+  function isSingleFilm(movie) {
+    if (!movie || !movie.seasons || !movie.seasons.length) {
+      return false;
+    }
+    var baseTitles = {};
+    var everySingle = movie.seasons.every(function (season) {
+      var info = getSeasonPresentation(season.name);
+      baseTitles[info.baseTitle] = true;
+      return (season.episodes || []).length <= 1;
+    });
+    return everySingle && Object.keys(baseTitles).length === 1;
+  }
+
+  function getLogicalEpisodeCount(movie) {
+    if (!movie || !movie.seasons || !movie.seasons.length) {
+      return 0;
+    }
+    var maxByPart = {};
+    movie.seasons.forEach(function (season) {
+      var info = getSeasonPresentation(season.name);
+      var key = info.baseTitle;
+      var count = (season.episodes || []).length;
+      maxByPart[key] = Math.max(maxByPart[key] || 0, count);
+    });
+    return Object.keys(maxByPart).reduce(function (total, key) {
+      return total + maxByPart[key];
+    }, 0);
+  }
+
+  function formatEpisodeSummary(movie) {
+    if (!movie) {
+      return "0 tập";
+    }
+    if (isSingleFilm(movie)) {
+      return movie.seasons.length > 1 ? "Phim lẻ · " + movie.seasons.length + " bản" : "Phim lẻ";
+    }
+    return getLogicalEpisodeCount(movie) + " tập";
   }
 
   function getLastEpisodeIndex(movie, seasonIndex) {
@@ -3199,6 +3388,20 @@ function isEmbedUrl(url) {
     }
   }
 
+  function sanitizeMediaUrl(value, fallback) {
+    var clean = String(value || "").trim();
+    if (!clean) {
+      return fallback || "";
+    }
+    if (/^data:image\/(svg\+xml|png|jpeg|webp|gif);/i.test(clean)) {
+      return clean;
+    }
+    if (/^[a-z0-9._/-]+\.(svg|png|jpe?g|webp)$/i.test(clean)) {
+      return clean;
+    }
+    return isValidUrl(clean) ? clean : (fallback || "");
+  }
+
   function debounce(fn, wait) {
     var timer = null;
     return function () {
@@ -3233,10 +3436,6 @@ function isEmbedUrl(url) {
     return element && element.matches("input, textarea");
   }
 
-  function isArrowEditingControl(element) {
-    return element && element.matches("input, textarea, select, video, iframe");
-  }
-
   function centerX(rect) {
     return rect.left + rect.width / 2;
   }
@@ -3263,11 +3462,17 @@ function isEmbedUrl(url) {
     els.themeButton.textContent = state.settings.theme === "amoled" ? "Màu mặc định" : "Nền AMOLED";
   }
 
-  function registerServiceWorker() {
+  function unregisterLegacyServiceWorkers() {
     if (!("serviceWorker" in navigator) || !/^https?:$/.test(window.location.protocol)) {
       return;
     }
-    navigator.serviceWorker.register("sw.js").catch(function () {});
+    if (typeof navigator.serviceWorker.getRegistrations === "function") {
+      navigator.serviceWorker.getRegistrations().then(function (registrations) {
+        registrations.forEach(function (registration) {
+          registration.unregister().catch(function () {});
+        });
+      }).catch(function () {});
+    }
   }
 
   function handleImageError(event) {
@@ -3346,9 +3551,16 @@ function isEmbedUrl(url) {
   }
 
   function escapeCssUrl(value) {
-    return String(value || "").replace(/['"\\\n\r]/g, function (char) {
+    return String(value || "").replace(/['"()\\\n\r]/g, function (char) {
       return "\\" + char;
     });
+  }
+
+  function escapeSelectorAttr(value) {
+    if (window.CSS && typeof window.CSS.escape === "function") {
+      return window.CSS.escape(String(value || ""));
+    }
+    return String(value || "").replace(/["\\]/g, "\\$&");
   }
 
   function loadJsonWithLegacy(key, legacyKey, fallback) {

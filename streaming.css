@@ -79,7 +79,6 @@ body {
   white-space: nowrap; font-size: .78rem; font-weight: 650;
 }
 .rail-button:hover { color: #fff; background: #294252; }
-#adminButton,#themeButton { display: none; }
 .main-stage {
   max-width: none; padding: 20px clamp(16px,4vw,74px) 90px;
   overflow: hidden;
@@ -108,9 +107,9 @@ body {
 .search-console input::placeholder { color: #a6a6a6; }
 .primary-button {
   border: 0; border-radius: 6px;
-  background: var(--accent); color: #fff; font-weight: 750;
+  background: var(--accent); color: #09252c; font-weight: 750;
 }
-.primary-button:hover { background: #92f0e0; color: #fff; }
+.primary-button:hover { background: #92f0e0; color: #09252c; }
 .secondary-button {
   border: 0; border-radius: 6px;
   background: #ffffffdf; color: #0b1723; font-weight: 750;
@@ -250,6 +249,12 @@ body {
 .result-count { color:#a4a4a4; }
 /* Movie details: keep existing selection, align with dark streaming theme. */
 .detail-view { background:#07111bf5; }
+.detail-view .close-button {
+  right: max(20px, calc(env(safe-area-inset-right) + 20px));
+  background: rgba(13, 25, 39, 0.92);
+  border-color: #416279;
+}
+.detail-view .close-button:hover { background: #1f394c; border-color: var(--accent); }
 .detail-backdrop { opacity:.16; filter:blur(3px); }
 .detail-panel { max-width: 1480px; margin:0 auto; }
 .detail-poster { border-radius:8px; }
@@ -371,7 +376,6 @@ body {
   .brand-symbol { width:39px; height:39px; }
   .nav-button { padding:6px 8px; font-size:.77rem; }
   .rail-button { padding:6px 8px; font-size:.74rem; }
-  #randomButton { display:none; }
   .player-page { grid-template-columns: minmax(0,1fr) 320px; }
 }
 @media (max-width: 1020px) {
@@ -381,7 +385,6 @@ body {
   .nav-list { grid-column:1/-1; grid-row:2; width:100%; }
   .nav-button-list { gap:8px; padding:4px 0 2px; }
   .nav-button { min-height:39px; font-size:.8rem; }
-  #adminButton,#themeButton { display:inline-flex; }
   .main-stage { padding:18px 22px 70px; }
   .topbar { gap:15px; }
   .search-console { width:min(480px,48%); }
@@ -411,8 +414,6 @@ body {
   }
   .rail-button { min-height:36px; width:auto; font-size:.73rem; padding:6px 8px; }
   #assistantButton { display:inline-flex; }
-  #historyButton { display:none; }
-  #adminButton,#themeButton,#randomButton { display:none; }
   .nav-list { grid-column:1/-1; grid-row:2; width:100%; }
   .nav-button-list { gap:7px; }
   .nav-button {
@@ -558,11 +559,8 @@ body {
   padding:10px; border:1px solid #474747; border-radius:10px;
   background:#1b2f41; box-shadow:0 16px 36px #000b;
 }
-.header-menu-panel .rail-button,
-#adminButton,#themeButton,#randomButton,#historyButton {
-  display:flex!important;
-}
 .header-menu-panel .rail-button {
+  display:flex;
   width:100%; min-height:45px; padding:9px 12px;
   color:#efefef; font-size:.85rem; text-align:left; justify-content:flex-start;
 }

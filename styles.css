@@ -52,12 +52,9 @@ body {
   min-height: 100vh;
   margin: 0;
   overflow-x: hidden;
-  background:
-    radial-gradient(circle at 12% -10%, rgba(217, 71, 47, 0.28), transparent 32rem),
-    radial-gradient(circle at 85% 12%, rgba(245, 193, 108, 0.12), transparent 30rem),
-    linear-gradient(135deg, var(--bg), var(--bg-2) 48%, #030303);
+  background: var(--bg);
   color: var(--text);
-  font-family: "Be Vietnam Pro", sans-serif;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
   font-size: clamp(16px, 1.05vw, 22px);
   -webkit-font-smoothing: antialiased;
 }
@@ -163,7 +160,7 @@ img {
 
 .brand strong {
   display: block;
-  font-family: "Space Grotesk", sans-serif;
+  font-family: inherit;
   font-size: 1.28em;
   letter-spacing: -0.03em;
 }
@@ -275,7 +272,7 @@ p {
 h1,
 h2,
 h3 {
-  font-family: "Space Grotesk", sans-serif;
+  font-family: inherit;
   letter-spacing: -0.05em;
 }
 
@@ -331,7 +328,7 @@ select option {
 
 select option:checked {
   background: var(--accent);
-  color: #ffffff;
+  color: #06181a;
 }
 
 input,
@@ -620,7 +617,7 @@ textarea::placeholder {
   display: -webkit-box;
   overflow: hidden;
   color: var(--text);
-  font-family: "Space Grotesk", sans-serif;
+  font-family: inherit;
   font-size: clamp(20px, 1.35vw, 30px);
   font-weight: 700;
   line-height: 1.02;
@@ -682,8 +679,8 @@ textarea::placeholder {
   min-height: 38px;
   margin-top: 4px;
   border-radius: 12px;
-  background: rgba(217, 71, 47, 0.16);
-  color: var(--accent-2);
+  background: rgba(101, 222, 201, 0.14);
+  color: var(--accent);
   font-size: 0.82em;
   font-weight: 900;
 }
@@ -1305,7 +1302,7 @@ textarea::placeholder {
 
 .chat-message.user {
   justify-self: end;
-  background: rgba(217, 71, 47, 0.28);
+  background: rgba(101, 222, 201, 0.2);
 }
 
 .chat-message.assistant {
@@ -1434,40 +1431,6 @@ iframe:focus {
 button:disabled {
   cursor: not-allowed;
   opacity: 0.48;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .hero,
-  .shelf,
-  .filter-bar {
-    animation: riseIn 420ms ease both;
-  }
-
-  .movie-card {
-    animation: fadeCard 340ms ease both;
-  }
-}
-
-@keyframes riseIn {
-  from {
-    transform: translateY(18px);
-    opacity: 0;
-  }
-  to {
-    transform: translateY(0);
-    opacity: 1;
-  }
-}
-
-@keyframes fadeCard {
-  from {
-    transform: translateY(10px);
-    opacity: 0;
-  }
-  to {
-    transform: translateY(0);
-    opacity: 1;
-  }
 }
 
 @media (max-width: 1180px) {
@@ -1657,21 +1620,19 @@ button:disabled {
     border-radius: 14px;
   }
 
-  .primary-button,
-  .secondary-button,
-  .ghost-button {
-    width: 100%;
-  }
-
   .hero-actions .primary-button,
   .hero-actions .secondary-button,
   .detail-actions .primary-button,
   .detail-actions .secondary-button,
   .detail-actions .ghost-button,
+  .form-actions .primary-button,
+  .form-actions .secondary-button,
+  .form-actions .ghost-button,
   .modal-actions .primary-button,
   .modal-actions .secondary-button,
   .modal-actions .ghost-button {
     flex: 1 1 100%;
+    width: 100%;
   }
 
   .movie-title {

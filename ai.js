@@ -35,10 +35,9 @@
         originalTitle: movie.originalTitle || "",
         year: movie.year || "",
         country: movie.country || "",
-        status: movie.status || "",
         genres: movie.genres || [],
         categories: movie.categories || movie.category || [],
-        description: String(movie.description || "").slice(0, 420)
+        description: String(movie.description || "").slice(0, 140)
       };
     });
 
@@ -154,7 +153,7 @@
                   originalTitle: movie.originalTitle || "",
                   year: movie.year || "",
                   genres: movie.genres || [],
-                  description: String(movie.description || "").slice(0, 260),
+                  description: String(movie.description || "").slice(0, 120),
                   episodes: countEpisodes(movie)
                 };
               })
@@ -190,7 +189,7 @@
     }
 
     if (/website|phim moi|them phim|import|yeu thich|lich su/.test(normalized)) {
-      return "Bạn có thể tìm realtime ở ô trên cùng, bấm AI Assistant để hỏi bằng ngôn ngữ tự nhiên, dùng Thêm phim để paste link tập, dùng Yêu thích/Lịch sử để cá nhân hóa đề xuất. Player khi xem sẽ chỉ còn UI gốc của nền tảng nhúng.";
+      return "Bạn có thể tìm nhanh ở ô trên cùng, bấm Gợi ý AI để hỏi theo tâm trạng, mở Tiện ích → Thêm phim để import link hoặc JSON, và dùng Yêu thích / Lịch sử xem để cá nhân hóa đề xuất.";
     }
 
     if (!picks.length) {
@@ -266,6 +265,8 @@
   }
 
   function scoreMovie(movie, tokens, normalizedQuery, context) {
+    var title = normalizeText(movie.title + " " + (movie.originalTitle || ""));
+    var seasonNames = flattenSeasonNames(movie);
     var text = normalizeText([
       movie.title,
       movie.originalTitle,
@@ -275,31 +276,38 @@
       movie.year,
       (movie.categories || movie.category || []).join(" "),
       (movie.genres || []).join(" "),
-      flattenEpisodeTitles(movie)
+      seasonNames
     ].join(" "));
 
-    var title = normalizeText(movie.title + " " + (movie.originalTitle || ""));
     var score = 0;
-    tokens.forEach(function (token) {
+    var activeTokens = tokens.length ? tokens : (normalizedQuery ? [normalizedQuery] : []);
+    activeTokens.forEach(function (token) {
       if (!token) {
         return;
       }
       if (title.indexOf(token) !== -1) {
-        score += 8;
+        score += 10;
       }
       if (text.indexOf(token) !== -1) {
         score += 3;
+      } else {
+        score += fuzzyTitleScore(token, title);
       }
-      score += fuzzyTokenScore(token, text);
     });
 
-    if (normalizedQuery && text.indexOf(normalizedQuery) !== -1) {
-      score += 20;
+    if (normalizedQuery) {
+      if (title.indexOf(normalizedQuery) !== -1) {
+        score += 24;
+      } else if (text.indexOf(normalizedQuery) !== -1) {
+        score += 14;
+      }
     }
 
-    var recommendations = recommendMovies([movie], context || {}, 1);
-    if (recommendations[0] && recommendations[0].id === movie.id) {
-      score += 1;
+    if (score > 0 && context) {
+      var rating = context.ratings && context.ratings[movie.id];
+      if (rating) {
+        score += Number(rating) / 20;
+      }
     }
 
     return score;
@@ -315,21 +323,26 @@
     return additions;
   }
 
-  function fuzzyTokenScore(token, text) {
-    if (token.length < 3) {
+  function fuzzyTitleScore(token, normalizedTitle) {
+    if (token.length < 3 || !normalizedTitle) {
       return 0;
     }
-    var compactText = text.replace(/\s+/g, "");
+    var compactTitle = normalizedTitle.replace(/\s+/g, "");
     var compactToken = token.replace(/\s+/g, "");
-    if (compactText.indexOf(compactToken) !== -1) {
-      return 2;
+    if (compactTitle.indexOf(compactToken) !== -1) {
+      return 4;
     }
-    var pattern = compactToken.split("").map(escapeRegExp).join(".*?");
-    try {
-      return new RegExp(pattern).test(compactText) ? 1 : 0;
-    } catch (error) {
+    if (compactToken.length < 4 || compactToken.length > compactTitle.length) {
       return 0;
     }
+    // Linear O(n) subsequence check on title only to prevent regex backtracking and noisy matches.
+    var cursor = 0;
+    for (var i = 0; i < compactTitle.length && cursor < compactToken.length; i += 1) {
+      if (compactTitle.charAt(i) === compactToken.charAt(cursor)) {
+        cursor += 1;
+      }
+    }
+    return cursor === compactToken.length ? 2 : 0;
   }
 
   function compactContext(context) {
@@ -355,15 +368,20 @@
       return JSON.parse(value);
     } catch (error) {
       var match = String(value || "").match(/\{[\s\S]*\}/);
-      return match ? JSON.parse(match[0]) : {};
+      if (!match) {
+        return {};
+      }
+      try {
+        return JSON.parse(match[0]);
+      } catch (innerError) {
+        return {};
+      }
     }
   }
 
-  function flattenEpisodeTitles(movie) {
+  function flattenSeasonNames(movie) {
     return (movie.seasons || []).map(function (season) {
-      return (season.episodes || []).map(function (episode) {
-        return episode.title || "";
-      }).join(" ");
+      return season.name || "";
     }).join(" ");
   }
 
@@ -390,10 +408,6 @@
       .replace(/[\u0300-\u036f]/g, "")
       .replace(/đ/g, "d")
       .replace(/Đ/g, "d");
-  }
-
-  function escapeRegExp(value) {
-    return String(value).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
   }
 
   window.VHubAI = {

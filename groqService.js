@@ -49,14 +49,25 @@
       delete body.response_format;
     }
 
-    return fetch(API_URL, {
+    var controller = typeof AbortController === "function" ? new AbortController() : null;
+    var timeoutMs = typeof options.timeoutMs === "number" ? options.timeoutMs : 20000;
+    var timeoutId = controller ? window.setTimeout(function () {
+      controller.abort();
+    }, timeoutMs) : null;
+
+    var fetchOptions = {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
         "Authorization": "Bearer " + key
       },
       body: JSON.stringify(body)
-    }).then(function (response) {
+    };
+    if (controller) {
+      fetchOptions.signal = controller.signal;
+    }
+
+    return fetch(API_URL, fetchOptions).then(function (response) {
       if (!response.ok) {
         return response.text().then(function (text) {
           throw new Error("Groq API lỗi " + response.status + ": " + text.slice(0, 180));
@@ -66,6 +77,15 @@
     }).then(function (data) {
       var message = data && data.choices && data.choices[0] && data.choices[0].message;
       return message && message.content ? message.content.trim() : "";
+    }).catch(function (error) {
+      if (error && error.name === "AbortError") {
+        throw new Error("Groq API quá thời gian chờ.");
+      }
+      throw error;
+    }).finally(function () {
+      if (timeoutId !== null) {
+        window.clearTimeout(timeoutId);
+      }
     });
   }
 

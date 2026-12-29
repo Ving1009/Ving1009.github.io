@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="description" content="V Hub Cinema — thư viện phim gọn nhẹ, tối ưu Smart TV, chọn từng phần và tiếp tục xem dễ dàng.">
-  <meta name="theme-color" content="#091623">
+  <meta name="theme-color" content="#091522">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta property="og:type" content="website">
@@ -16,10 +16,10 @@
   <link rel="icon" href="logo.svg" type="image/svg+xml">
   <link rel="dns-prefetch" href="//img.nguonc.com">
   <link rel="manifest" href="manifest.webmanifest">
-  <link rel="stylesheet" href="styles.css?v=tv2">
-  <link rel="stylesheet" href="tv.css?v=tv2">
-  <link rel="stylesheet" href="responsive.css?v=multi3">
-  <link rel="stylesheet" href="streaming.css?v=cinema6">
+  <link rel="stylesheet" href="styles.css?v=v7">
+  <link rel="stylesheet" href="tv.css?v=v7">
+  <link rel="stylesheet" href="responsive.css?v=v7">
+  <link rel="stylesheet" href="streaming.css?v=v7">
 </head>
 <body>
   <div class="app-shell" id="appShell">
@@ -249,9 +249,9 @@
     </article>
   </section>
 
-  <section class="player-view" id="playerView" hidden aria-label="Trình phát phim">
+  <section class="player-view" id="playerView" hidden role="dialog" aria-modal="true" aria-label="Trình phát phim">
     <div class="player-page">
-      <main class="watch-column">
+      <div class="watch-column">
         <div class="clean-player-frame" id="playerFrame">
           <video id="videoPlayer" controls playsinline preload="metadata"></video>
           <iframe id="iframePlayer" title="Trình phát nhúng" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen hidden></iframe>
@@ -302,7 +302,7 @@
           <button class="primary-button compact" id="autoNextPlayButton" type="button" data-focusable>Phát ngay</button>
           <button class="ghost-button compact" id="autoNextCancelButton" type="button" data-focusable>Hủy</button>
         </div>
-      </main>
+      </div>
       <aside class="watch-sidebar" id="watchSidebar" aria-label="Danh sách tập">
         <div class="section-heading compact-heading">
           <h3>Các tập phim</h3>
@@ -405,12 +405,12 @@
     </div>
   </div>
 
-  <div class="toast" id="toast" hidden></div>
+  <div class="toast" id="toast" hidden role="status" aria-live="polite"></div>
 
   <script type="application/ld+json" id="structuredData"></script>
-  <script src="movies.js?v=posters4"></script>
-  <script src="groqService.js?v=tv2"></script>
-  <script src="ai.js?v=tv2"></script>
-  <script src="app.js?v=cinema6"></script>
+  <script src="movies.js?v=v7"></script>
+  <script src="groqService.js?v=v7"></script>
+  <script src="ai.js?v=v7"></script>
+  <script src="app.js?v=v7"></script>
 </body>
 </html>
